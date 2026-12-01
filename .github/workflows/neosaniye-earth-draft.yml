@@ -1,0 +1,47 @@
+name: NeoSaniye Earth native draft
+on:
+  pull_request:
+    paths:
+      - 'neosaniye_cinecode/episodes/earth/**'
+      - '.github/workflows/neosaniye-earth-draft.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: earth-draft-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install offline sound and render tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak-ng
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -n "$chrome"
+          echo "CHROME_PATH=$chrome" >> "$GITHUB_ENV"
+      - name: Produce native Film Mode draft and run QC
+        run: |
+          python3 -m py_compile neosaniye_cinecode/episodes/earth/produce.py
+          python3 neosaniye_cinecode/episodes/earth/produce.py "$RUNNER_TEMP/neo-earth"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earth-native-draft-review
+          path: |
+            ${{ runner.temp }}/neo-earth/renders/draft-v1.mp4
+            ${{ runner.temp }}/neo-earth/renders/animatic-v1.mp4
+            ${{ runner.temp }}/neo-earth/review/stills/
+            ${{ runner.temp }}/neo-earth/review/qc-draft-v1/
+            ${{ runner.temp }}/neo-earth/logs/
+            ${{ runner.temp }}/neo-earth/captions.srt
+            ${{ runner.temp }}/neo-earth/shots.json
+            ${{ runner.temp }}/neo-earth/research/facts.md
+          if-no-files-found: warn
+          retention-days: 7
