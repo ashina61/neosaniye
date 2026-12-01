@@ -36,7 +36,8 @@ def main():
     p.add_argument("--kit", type=Path, default=DEFAULT_KIT)
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("install")
-    sub.add_parser("probe")
+    probe = sub.add_parser("probe")
+    probe.add_argument("--software", action="store_true", help="Enable SwiftShader WebGL on trusted local scenes in headless CI")
     init = sub.add_parser("init")
     init.add_argument("directory", type=Path)
     init.add_argument("--title", required=True)
@@ -44,7 +45,10 @@ def main():
     a = p.parse_args()
     kit = install(a.kit)
     if a.command == "probe":
-        run("node", kit / "scripts/capture.mjs", "--url", kit / "starter/index.html", "--probe")
+        cmd = ["node", kit / "scripts/capture.mjs", "--url", kit / "starter/index.html", "--probe"]
+        if a.software:
+            cmd += ["--flags", "--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader"]
+        run(*cmd)
     if a.command == "init":
         dest = a.directory.resolve()
         if dest.exists():
