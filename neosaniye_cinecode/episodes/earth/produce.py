@@ -41,6 +41,78 @@ def wav(path, duration, kind):
             buf.extend(struct.pack("<h",int(max(-1,min(1,v))*32767)))
         f.writeframes(buf)
 
+def prepare_effects():
+    """Preflight actual CC0 media before any full-frame render."""
+    import os, tempfile, zipfile, io, urllib.request, importlib.util
+    from argparse import Namespace
+    mirror = "https://github.com/Mcamento8/open-game-sfx-index.git"
+    revision = "34bbe8b525b5ceff3804915ea745532af11f6055"
+    packs = {
+        "scifi": ("sci-fi-sounds", "6b296f9ecf-1677589334"),
+        "interface": ("interface-sounds", "fa43c1dd4d-1677589452"),
+        "impact": ("impact-sounds", "87b4ddecda-1677589768"),
+        "digital": ("digital-audio", "216eac4753-1677590265"),
+    }
+    cache = Path("assets/kenney-cache").resolve()
+    os.environ["CINECODE_SOUNDS_CACHE"] = str(cache)
+    spec = importlib.util.spec_from_file_location("native_sounds", Path("tools/sounds.py").resolve())
+    native = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(native)
+    # Only request the four packs relevant to this film.
+    native.PACKS = {k: native.PACKS[k] for k in packs}
+    with tempfile.TemporaryDirectory() as tmp:
+        clone = Path(tmp) / "mirror"
+        try:
+            run("git","init","--quiet",clone)
+            run("git","-C",clone,"fetch","--depth=1",mirror,revision)
+            run("git","-C",clone,"checkout","--quiet","--detach","FETCH_HEAD")
+        except subprocess.CalledProcessError as exc:
+            print(f"Mirror unavailable: {exc}; trying original Kenney archives", flush=True)
+        for prefix,(slug,version) in packs.items():
+            dest = cache / "kenney" / slug
+            dest.mkdir(parents=True,exist_ok=True)
+            src = clone / "audio" / slug
+            for f in sorted(src.rglob("*")):
+                if f.suffix.lower() in (".ogg",".wav") and not f.stem.lower().startswith("preview"):
+                    shutil.copy2(f,dest/f.name)
+            if not any(dest.glob("*.ogg")) and not any(dest.glob("*.wav")):
+                url = f"https://kenney.nl/media/pages/assets/{slug}/{version}/kenney_{slug}.zip"
+                try:
+                    req=urllib.request.Request(url,headers={"User-Agent":"NeoSaniye/1.0"})
+                    with urllib.request.urlopen(req,timeout=45) as response:
+                        archive=response.read()
+                    with zipfile.ZipFile(io.BytesIO(archive)) as z:
+                        for item in z.namelist():
+                            name=Path(item).name
+                            if Path(name).suffix.lower() in (".ogg",".wav") and not name.lower().startswith("preview"):
+                                (dest/name).write_bytes(z.read(item))
+                except Exception as exc:
+                    print(f"Pack {slug} unavailable: {exc}",flush=True)
+    library=native.library(fetch=False)
+    if len(library)<12:
+        raise RuntimeError(f"Audio preflight: only {len(library)} licensed sound files; need 12")
+    print(f"Audio preflight: {len(library)} CC0 assets available",flush=True)
+    # Disable network lookups after preflight, without modifying upstream scripts.
+    native.PACKS={k:v for k,v in native.PACKS.items() if any(x.startswith(k+"/") for x in library)}
+    preferences=[("scifi",("engine","thruster")),("interface",("click",)),
+                 ("digital",("tone","power")),("interface",("switch","click")),
+                 ("impact",("metal","impact")),("interface",("click",)),
+                 ("scifi",("thruster","engine")),("interface",("toggle","click")),
+                 ("scifi",("engine","thruster")),("interface",("select","click")),
+                 ("digital",("tone","power")),("interface",("confirmation","click"))]
+    selected=[]; used=set()
+    for pack,terms in preferences:
+        candidates=[sid for sid in library if sid not in used and sid.startswith(pack+"/")]
+        if not candidates:
+            candidates=[sid for sid in library if sid not in used]
+        sid=min(candidates,key=lambda x:(-sum(term in x.lower() for term in terms),x))
+        native.get(Namespace(id=sid,dest="assets/sound",licenses="LICENSES.csv"))
+        name=f"assets/sound/{sid.replace('/','-')}.wav"
+        if not Path(name).is_file(): raise RuntimeError(f"Missing converted effect: {name}")
+        used.add(sid)
+        selected.append((sid,name))
+    return selected
+
 def main():
     dest = Path(sys.argv[1]).resolve()
     if dest.exists(): raise SystemExit("Choose a new film directory")
@@ -68,6 +140,7 @@ def main():
     Path("INTERVIEW.md").write_text("# Brief\nEnglish science Short, native Film mode, 45 seconds, vertical.\n")
     Path("research/facts.md").write_text("# Fact sources\n- Equatorial speed approximately 1670 km/h: NASA Imagine the Universe, https://imagine.gsfc.nasa.gov/ask_astro/earth.html\n- Atmospheric inertia and physical impossibility: Smithsonian, https://howthingsfly.si.edu/ask-an-explainer/if-earth-stopped-rotating-its-axis-what-would-happen and https://www.smithsonianmag.com/history/what-happen-earth-stopped-rotating-180970312/\n- Oceans retain initial momentum by inertia; procedural globe is illustrative, not geographical data or fluid simulation.\n")
     run(sys.executable,"tools/validate_shots.py","shots.json")
+    selected=prepare_effects()
     flags=["--flags","--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader"]
     Path("review/stills").mkdir(exist_ok=True)
     for i,d in enumerate(DURATIONS):
@@ -103,18 +176,10 @@ def main():
     layers.append(dict(file="audio/bed.wav",at=0,bus="ambience",gain_db=-12))
     # Use the native CC0 library, not synthesized substitutes or fake license rows.
     # The cues are editorial accents, not sound propagating through outer space.
-    queries=[("engine","click"),("tone","switch"),("impact metal","click"),
-             ("thruster","toggle"),("engine","select"),("tone","confirmation")]
-    at=0; audit=[]; used=set()
+    at=0; audit=[]
     for i,d in enumerate(DURATIONS):
-        for relative,query,event in [(0,queries[i][0],ACTIONS[i]),(2,queries[i][1],"Callout line reveals")]:
-            result=subprocess.check_output([sys.executable,"tools/sounds.py","search",query,"--n","30"],text=True)
-            ids=[line.split(" · ",1)[0] for line in result.splitlines() if " · " in line and "/" in line.split(" · ",1)[0] and not " " in line.split(" · ",1)[0]]
-            sid=next((x for x in ids if x not in used),None)
-            if not sid: raise RuntimeError(f"No unused licensed effect for {query}")
-            used.add(sid)
-            run(sys.executable,"tools/sounds.py","get",sid,"--dest","assets/sound")
-            name=f"assets/sound/{sid.replace('/','-')}.wav"
+        for j,(relative,event) in enumerate([(0,ACTIONS[i]),(2,"Callout line reveals")]):
+            sid,name=selected[2*i+j]
             layers.append(dict(file=name,at=at+relative,bus="sfx",gain_db=-13 if relative else -10,length=min(1.5,d-relative),fade_out=.12))
             audit.append(f"{at+relative}s | {event} | {sid} (CC0 editorial accent)")
         at+=d
