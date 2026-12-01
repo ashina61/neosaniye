@@ -43,5 +43,8 @@ jobs:
             ${{ runner.temp }}/neo-earth/captions.srt
             ${{ runner.temp }}/neo-earth/shots.json
             ${{ runner.temp }}/neo-earth/research/facts.md
+            ${{ runner.temp }}/neo-earth/LICENSES.csv
+            ${{ runner.temp }}/neo-earth/review/sound-audit.md
+            ${{ runner.temp }}/neo-earth/audio/mix.json
           if-no-files-found: warn
           retention-days: 7
