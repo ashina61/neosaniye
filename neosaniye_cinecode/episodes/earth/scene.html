@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>NeoSaniye | Earth without spin</title>
+<style>body{margin:0;background:#000}canvas{display:block}</style><canvas id="screen"></canvas>
+<script>
+const q=new URLSearchParams(location.search),w=+(q.get('w')||540),h=+(q.get('h')||960),shot=+(q.get('shot')||1),fps=24;
+const durations=[5,8,6,9,7,10],frames=durations[shot-1]*fps;
+const out=document.querySelector('canvas');out.width=w;out.height=h;
+const ctx=out.getContext('2d'), layer=document.createElement('canvas');layer.width=w;layer.height=h;
+const gl=layer.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false});
+if(!gl)throw Error('WebGL2 required');
+const vertex=`#version 300 es
+in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
+const frag=`#version 300 es
+precision highp float;out vec4 col;uniform vec2 res;uniform float t;uniform int shot;
+float hash(vec3 p){p=fract(p*.3183099+vec3(.1,.23,.34));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){return .56*noise(p)+.27*noise(p*2.07)+.12*noise(p*4.2)+.05*noise(p*8.6);}
+mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+vec2 sphere(vec3 o,vec3 d,float r){float b=dot(o,d),c=dot(o,o)-r*r,k=b*b-c;if(k<0.)return vec2(-1.);return vec2(-b-sqrt(k),-b+sqrt(k));}
+void main(){
+ vec2 uv=(gl_FragCoord.xy-.5*res)/res.x;float z=3.65;float ang=.2;
+ if(shot==1){z=3.8-.45*t/5.;ang=.25+t*.13;}
+ if(shot==2){z=2.45;ang=.5+t*.07;}
+ if(shot==3){z=3.3-.35*t/6.;ang=.95;}
+ if(shot==4){z=2.35+.18*t/9.;ang=.9+t*.05;}
+ if(shot==5){z=2.35;ang=1.7+t*.08;}
+ if(shot==6){z=3.1+.8*t/10.;ang=2.5+t*.08;}
+ vec3 o=vec3(0.,0.1,z),d=normalize(vec3(uv.x,uv.y+.05,-1.5));
+ vec3 color=vec3(.016,.028,.050);
+ if(shot==2||shot==4||shot==5){float halo=exp(-2.5*dot(uv,uv));color=mix(vec3(.14,.23,.31),vec3(.39,.49,.56),halo);}
+ vec2 st=floor(gl_FragCoord.xy/2.);
+ float star=hash(vec3(st,2.));color+=vec3(.65,.78,1.)*step(.998,star)*(.25+.75*star);
+ vec2 hit=sphere(o,d,1.);vec2 atm=sphere(o,d,1.07);vec3 sun=normalize(vec3(-.8,.48,1.));
+ if(atm.x>0.){float len=atm.y-atm.x; color+=vec3(.04,.22,.55)*pow(clamp(len/.8,0.,1.),1.4);}
+ if(hit.x>0.){
+  vec3 n=normalize(o+d*hit.x),p=n;p.xz=rot(ang)*p.xz;
+  float land=fb(p*3.5+vec3(7.1,3.2,1.5));
+  float detail=fb(p*25.);
+  float coast=smoothstep(.48,.53,land);
+  vec3 ocean=mix(vec3(.008,.035,.10),vec3(.025,.20,.35),detail);
+  vec3 terrain=mix(vec3(.18,.27,.11),vec3(.48,.34,.16),smoothstep(.25,.72,detail));
+  terrain=mix(terrain,vec3(.72,.74,.69),smoothstep(.82,.98,abs(p.y)));
+  vec3 base=mix(ocean,terrain,coast);
+  vec3 clouds=p;clouds.xz=rot(t*(shot>=3?.4:.035))*clouds.xz;
+  float c=smoothstep(.53,.72,fb(clouds*9.+vec3(2.,6.,1.)));
+  float light=max(dot(n,sun),0.);float rim=pow(1.-max(dot(n,-d),0.),3.);
+  color=mix(base,vec3(.87,.91,.94),c*.78)*(.30+light*.85);
+  color+=vec3(.05,.31,.65)*rim*(.24+light);
+  if(shot==2){float grid=1.-smoothstep(.006,.018,abs(p.y));color=mix(color,vec3(1.,.65,.16),grid*.85);}
+  if(shot==3||shot==4){float lat=asin(p.y);float lon=atan(p.z,p.x);float streak=pow(max(0.,sin(lat*64.+sin(lon*6.))),14.)*smoothstep(.15,.8,noise(vec3(lon*2.-t*4.,lat*12.,2.)));color+=vec3(.3,.72,1.)*streak*light*.65;}
+  if(shot==5){float wave=pow(max(0.,sin(atan(p.z,p.x)*18.+p.y*20.-t*4.)),7.);color+=vec3(.16,.63,.85)*wave*(1.-coast)*light;}
+  if(shot==6){color*=.85+.15*light;}
+  if(shot==2||shot==4||shot==5){color=pow(clamp(color*1.35,0.,1.),vec3(.64));}
+ }
+ if(shot==1){float flash=exp(-pow((t-3.7)*8.,2.));color+=vec3(.65,.20,.045)*flash*.35;}
+ float vig=clamp(1.-.18*dot(uv,uv),.55,1.);col=vec4(pow(clamp(color*vig,0.,1.),vec3(.83)),1.);
+}`;
+function compile(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+const pg=gl.createProgram();gl.attachShader(pg,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(pg,compile(gl.FRAGMENT_SHADER,frag));gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pg));gl.useProgram(pg);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pg,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+gl.uniform2f(gl.getUniformLocation(pg,'res'),w,h);gl.uniform1i(gl.getUniformLocation(pg,'shot'),shot);const clock=gl.getUniformLocation(pg,'t');
+const titles=['WHAT IF EARTH STOPPED?','1,670 KM/H','THE GROUND STOPS','AIR KEEPS MOVING','OCEANS KEEP MOVING','INERTIA DOES NOT STOP'];
+const sub=['A thought experiment','Equatorial surface speed','Imagine a sudden halt','Initial motion relative to ground','Illustration, not a simulation','No known natural mechanism'];
+function render(i){const t=i/fps;gl.viewport(0,0,w,h);gl.uniform1f(clock,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);ctx.drawImage(layer,0,0);
+ctx.save();ctx.scale(w/540,h/960);ctx.fillStyle='#8dddf7';ctx.font='bold 17px sans-serif';ctx.textAlign='left';ctx.fillText('NEOSANİYE  /  SCIENCE  001',34,75);
+ctx.fillStyle='#8dddf7';ctx.fillRect(34,93,90,3);
+const reveal= Math.min(1,Math.max(0,(t-2)*2));
+if(reveal>0){ctx.globalAlpha=reveal;ctx.strokeStyle='#8dddf7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(34,680);ctx.lineTo(34+100*reveal,680);ctx.lineTo(145,665);ctx.stroke();ctx.fillStyle='#d5f2fc';ctx.font='14px sans-serif';ctx.fillText(['ROTATION','SURFACE SPEED','SOLID EARTH','AIR MASS','WATER MASS','MOMENTUM'][shot-1],34,655);ctx.globalAlpha=1;}
+ctx.textAlign='center';ctx.fillStyle='#f1f5f9';ctx.font='bold 34px sans-serif';let text=titles[shot-1];while(ctx.measureText(text).width>472){let s=parseInt(ctx.font.match(/\d+/)[0]);ctx.font='bold '+(s-1)+'px sans-serif';}ctx.fillText(text,270,730);
+ctx.font='20px sans-serif';ctx.fillStyle='#b1c9dc';ctx.fillText(sub[shot-1],270,768);
+ctx.fillStyle='#16364b';ctx.fillRect(36,834,468,3);ctx.fillStyle='#8dddf7';ctx.fillRect(36,834,468*(i+1)/frames,3);ctx.restore();}
+const dbg=gl.getExtension('WEBGL_debug_renderer_info');window.READY=Promise.resolve({frames,fps,width:w,height:h,renderer:dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'WebGL2'});window.captureFrame=(i,mime='image/png',quality=.95)=>{render(i);return out.toDataURL(mime,quality)};render(0);
+</script></html>
