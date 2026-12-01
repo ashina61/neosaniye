@@ -2,7 +2,6 @@
 """NeoSaniye's isolated CineCode adapter. No paid APIs or upload side effects."""
 import argparse
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -10,7 +9,6 @@ import tempfile
 
 UPSTREAM = "https://github.com/sarpstar/cinecode.git"
 REVISION = "c8a3e7552699360a2b0142c9620882af2069eedb"
-ROOT = Path(__file__).resolve().parent
 
 def run(*args, **kw):
     return subprocess.run([str(a) for a in args], check=True, **kw)
@@ -31,8 +29,6 @@ def require_tools():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    init = sub.add_parser("init", help="Create a new CineCode Quick film")
-    init.add_argument("directory", type=Path)
     render = sub.add_parser("render", help="Render a self-contained CineCode HTML film")
     render.add_argument("source", type=Path)
     render.add_argument("output", type=Path)
@@ -40,21 +36,14 @@ def main():
     render.add_argument("--workers", type=int, choices=[1,2,3,4], default=2)
     args = parser.parse_args()
     require_tools()
-    if args.command == "render":
-        source = args.source.resolve(strict=True)
-        output = args.output.resolve()
-        if output.suffix.lower() != ".mp4" or output.exists():
-            parser.error("Output must be a new .mp4 file")
-        output.parent.mkdir(parents=True, exist_ok=True)
+    source = args.source.resolve(strict=True)
+    output = args.output.resolve()
+    if output.suffix.lower() != ".mp4" or output.exists():
+        parser.error("Output must be a new .mp4 file")
+    output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="neo-cinecode-") as work:
         kit = Path(work) / "kit"
         install_kit(kit)
-        if args.command == "init":
-            dest = args.directory.resolve()
-            if dest.exists():
-                parser.error("Choose a new film directory")
-            run("python3", kit / "scripts/init_film.py", dest, "--quick")
-            return
         picture = Path(work) / "picture.mp4"
         audio = Path(work) / "audio.wav"
         staged = Path(work) / "final.mp4"
