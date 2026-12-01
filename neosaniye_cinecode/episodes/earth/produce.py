@@ -61,6 +61,8 @@ def main():
     film=dict(title="What If Earth Suddenly Stopped Spinning?",fps=24,width=1080,height=1920,duration_frames=start,seed=8,look="custom orbital shader",shots=shots)
     Path("shots.json").write_text(json.dumps(film,indent=2))
     Path("STATE.md").write_text("# State: What If Earth Suddenly Stopped Spinning?\n- **Phase:** Draft for review\n- **Approved gates:** none; awaiting human review\n- **Format:** 45 s, 9:16, 1080x1920, 24 fps\n- **Medium:** procedural 3D motion design\n- **Look:** custom orbital shader, illustrative geography\n- **Music:** none, original sound design\n- **Subtitles:** separate SRT\n")
+    # This episode uses its own shader, not the stock Three.js starter.
+    Path("LICENSES.csv").write_text("file,title,author,source_url,licence,licence_url,attribution_text,modifications,downloaded_at,used_in,notes\n")
     Path("SCRIPT.md").write_text("# Narration\n\n"+"\n\n".join(WORDS)+"\n")
     Path("ROADMAP.md").write_text("# Draft roadmap\n\nSix orbit views: hook, speed, sudden halt, atmosphere, oceans, conclusion.\n45 seconds. Review before final. No paid APIs.\n")
     Path("INTERVIEW.md").write_text("# Brief\nEnglish science Short, native Film mode, 45 seconds, vertical.\n")
@@ -97,14 +99,26 @@ def main():
             "--params",f"w=540&h=960&shot={i+1}","--workers","2","--format","jpeg","--quality","0.92",*flags)
     Path("renders/concat.txt").write_text("".join(f"file 'S{i+1:02}.mp4'\n" for i in range(6)))
     run("ffmpeg","-v","error","-y","-f","concat","-safe","0","-i","renders/concat.txt","-c","copy","renders/picture.mp4")
-    wav("audio/bed.wav",45,"bed");wav("audio/pulse.wav",1.2,"pulse")
+    wav("audio/bed.wav",45,"bed")
     layers.append(dict(file="audio/bed.wav",at=0,bus="ambience",gain_db=-12))
-    at=0; audit=[]
+    # Use the native CC0 library, not synthesized substitutes or fake license rows.
+    # The cues are editorial accents, not sound propagating through outer space.
+    queries=[("engine","click"),("tone","switch"),("impact metal","click"),
+             ("thruster","toggle"),("engine","select"),("tone","confirmation")]
+    at=0; audit=[]; used=set()
     for i,d in enumerate(DURATIONS):
-        layers.append(dict(file="audio/pulse.wav",at=at,bus="sfx",gain_db=-9))
-        audit.append(f"{at}s | {ACTIONS[i]} | transition pulse and ambience")
+        for relative,query,event in [(0,queries[i][0],ACTIONS[i]),(2,queries[i][1],"Callout line reveals")]:
+            result=subprocess.check_output([sys.executable,"tools/sounds.py","search",query,"--n","30"],text=True)
+            ids=[line.split(" · ",1)[0] for line in result.splitlines() if " · " in line and "/" in line.split(" · ",1)[0] and not " " in line.split(" · ",1)[0]]
+            sid=next((x for x in ids if x not in used),None)
+            if not sid: raise RuntimeError(f"No unused licensed effect for {query}")
+            used.add(sid)
+            run(sys.executable,"tools/sounds.py","get",sid,"--dest","assets/sound")
+            name=f"assets/sound/{sid.replace('/','-')}.wav"
+            layers.append(dict(file=name,at=at+relative,bus="sfx",gain_db=-13 if relative else -10,length=min(1.5,d-relative),fade_out=.12))
+            audit.append(f"{at+relative}s | {event} | {sid} (CC0 editorial accent)")
         at+=d
-    Path("review/sound-audit.md").write_text("\n".join(audit)+"\nevents 6 · sounded 6 · silent by choice 0\n")
+    Path("review/sound-audit.md").write_text("\n".join(audit)+"\nevents 12 · sounded 12 · silent by choice 0\n")
     Path("audio/mix.json").write_text(json.dumps(dict(duration=45,out="audio/mix-v1.wav",shots="shots.json",layers=layers),indent=2))
     run(sys.executable,"tools/mix.py","audio/mix.json")
     run(sys.executable,"tools/master_audio.py","audio/mix-v1.wav","renders/draft-v1.mp4","--video","renders/picture.mp4","--limit")
