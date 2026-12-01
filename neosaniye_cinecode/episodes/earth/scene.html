@@ -20,13 +20,15 @@ vec2 sphere(vec3 o,vec3 d,float r){float b=dot(o,d),c=dot(o,o)-r*r,k=b*b-c;if(k<
 void main(){
  vec2 uv=(gl_FragCoord.xy-.5*res)/res.x;float z=3.65;float ang=.2;
  if(shot==1){z=3.8-.45*t/5.;ang=.25+t*.13;}
- if(shot==2){z=3.4;ang=.5+t*.07;}
+ if(shot==2){z=2.45;ang=.5+t*.07;}
  if(shot==3){z=3.3-.35*t/6.;ang=.95;}
- if(shot==4){z=2.65+.35*t/9.;ang=.9+t*.05;}
- if(shot==5){z=2.65;ang=1.7+t*.08;}
+ if(shot==4){z=2.35+.18*t/9.;ang=.9+t*.05;}
+ if(shot==5){z=2.35;ang=1.7+t*.08;}
  if(shot==6){z=3.1+.8*t/10.;ang=2.5+t*.08;}
  vec3 o=vec3(0.,0.1,z),d=normalize(vec3(uv.x,uv.y+.05,-1.5));
- vec3 color=vec3(.003,.007,.017);vec2 st=floor(gl_FragCoord.xy/2.);
+ vec3 color=vec3(.016,.028,.050);
+ if(shot==2||shot==4||shot==5){float halo=exp(-2.5*dot(uv,uv));color=mix(vec3(.14,.23,.31),vec3(.39,.49,.56),halo);}
+ vec2 st=floor(gl_FragCoord.xy/2.);
  float star=hash(vec3(st,2.));color+=vec3(.65,.78,1.)*step(.998,star)*(.25+.75*star);
  vec2 hit=sphere(o,d,1.);vec2 atm=sphere(o,d,1.07);vec3 sun=normalize(vec3(-.8,.48,1.));
  if(atm.x>0.){float len=atm.y-atm.x; color+=vec3(.04,.22,.55)*pow(clamp(len/.8,0.,1.),1.4);}
@@ -42,12 +44,13 @@ void main(){
   vec3 clouds=p;clouds.xz=rot(t*(shot>=3?.4:.035))*clouds.xz;
   float c=smoothstep(.53,.72,fb(clouds*9.+vec3(2.,6.,1.)));
   float light=max(dot(n,sun),0.);float rim=pow(1.-max(dot(n,-d),0.),3.);
-  color=mix(base,vec3(.8,.86,.89),c*.78)*(.10+light*.90);
+  color=mix(base,vec3(.87,.91,.94),c*.78)*(.30+light*.85);
   color+=vec3(.05,.31,.65)*rim*(.24+light);
   if(shot==2){float grid=1.-smoothstep(.006,.018,abs(p.y));color=mix(color,vec3(1.,.65,.16),grid*.85);}
   if(shot==3||shot==4){float lat=asin(p.y);float lon=atan(p.z,p.x);float streak=pow(max(0.,sin(lat*64.+sin(lon*6.))),14.)*smoothstep(.15,.8,noise(vec3(lon*2.-t*4.,lat*12.,2.)));color+=vec3(.3,.72,1.)*streak*light*.65;}
   if(shot==5){float wave=pow(max(0.,sin(atan(p.z,p.x)*18.+p.y*20.-t*4.)),7.);color+=vec3(.16,.63,.85)*wave*(1.-coast)*light;}
-  if(shot==6){color*=.65+.35*light;}
+  if(shot==6){color*=.85+.15*light;}
+  if(shot==2||shot==4||shot==5){color=pow(clamp(color*1.35,0.,1.),vec3(.64));}
  }
  if(shot==1){float flash=exp(-pow((t-3.7)*8.,2.));color+=vec3(.65,.20,.045)*flash*.35;}
  float vig=clamp(1.-.18*dot(uv,uv),.55,1.);col=vec4(pow(clamp(color*vig,0.,1.),vec3(.83)),1.);
@@ -61,6 +64,8 @@ const sub=['A thought experiment','Equatorial surface speed','Imagine a sudden h
 function render(i){const t=i/fps;gl.viewport(0,0,w,h);gl.uniform1f(clock,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);ctx.drawImage(layer,0,0);
 ctx.save();ctx.scale(w/540,h/960);ctx.fillStyle='#8dddf7';ctx.font='bold 17px sans-serif';ctx.textAlign='left';ctx.fillText('NEOSANİYE  /  SCIENCE  001',34,75);
 ctx.fillStyle='#8dddf7';ctx.fillRect(34,93,90,3);
+const reveal= Math.min(1,Math.max(0,(t-2)*2));
+if(reveal>0){ctx.globalAlpha=reveal;ctx.strokeStyle='#8dddf7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(34,680);ctx.lineTo(34+100*reveal,680);ctx.lineTo(145,665);ctx.stroke();ctx.fillStyle='#d5f2fc';ctx.font='14px sans-serif';ctx.fillText(['ROTATION','SURFACE SPEED','SOLID EARTH','AIR MASS','WATER MASS','MOMENTUM'][shot-1],34,655);ctx.globalAlpha=1;}
 ctx.textAlign='center';ctx.fillStyle='#f1f5f9';ctx.font='bold 34px sans-serif';let text=titles[shot-1];while(ctx.measureText(text).width>472){let s=parseInt(ctx.font.match(/\d+/)[0]);ctx.font='bold '+(s-1)+'px sans-serif';}ctx.fillText(text,270,730);
 ctx.font='20px sans-serif';ctx.fillStyle='#b1c9dc';ctx.fillText(sub[shot-1],270,768);
 ctx.fillStyle='#16364b';ctx.fillRect(36,834,468,3);ctx.fillStyle='#8dddf7';ctx.fillRect(36,834,468*(i+1)/frames,3);ctx.restore();}
