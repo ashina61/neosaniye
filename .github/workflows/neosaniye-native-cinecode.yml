@@ -34,4 +34,4 @@ jobs:
           python3 tools/animatic.py --help
           python3 tools/make.py --help
       - name: Probe upstream starter renderer
-        run: python3 neosaniye_cinecode/native.py probe
+        run: python3 neosaniye_cinecode/native.py probe --software
