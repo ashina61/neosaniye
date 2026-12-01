@@ -1,0 +1,37 @@
+name: NeoSaniye CineCode smoke
+on:
+  pull_request:
+    paths:
+      - 'neosaniye_cinecode/**'
+      - '.github/workflows/neosaniye-cinecode.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install FFmpeg and locate Chrome
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -n "$chrome"
+          echo "CHROME_PATH=$chrome" >> "$GITHUB_ENV"
+      - name: Render four-second portrait test
+        run: |
+          python3 -m py_compile neosaniye_cinecode/engine.py
+          python3 neosaniye_cinecode/engine.py render neosaniye_cinecode/smoke.html output/smoke.mp4 --size 360x640 --workers 1
+          python3 -c 'import subprocess; d=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0","output/smoke.mp4"])); assert 3.9 <= d <= 4.1, d'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neosaniye-cinecode-smoke
+          path: output/smoke.mp4
+          if-no-files-found: error
+          retention-days: 7
