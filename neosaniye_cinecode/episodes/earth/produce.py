@@ -166,26 +166,41 @@ def main():
     Path("audio/temp.json").write_text(json.dumps(plan))
     run(sys.executable,"tools/mix.py","audio/temp.json")
     run(sys.executable,"tools/animatic.py","shots.json","--out","renders/animatic-v1.mp4","--stills","review/stills","--vo","audio/temp_vo.wav")
+    wav("audio/bed.wav",45,"bed")
+    layers.append(dict(file="audio/bed.wav",at=0,bus="ambience",gain_db=-12))
+    # Use the native CC0 library, not synthesized substitutes or fake license rows.
+    # The cues are editorial accents, not sound propagating through outer space.
+    import runpy
+    qc = runpy.run_path(str(Path('tools/make.py').resolve()))
+    at=0; audit=[]
+    for i,d in enumerate(DURATIONS):
+        for j,(relative,event) in enumerate([(0,ACTIONS[i]),(2,"Callout line reveals")]):
+            sid,name=selected[2*i+j]
+            # Measure and trim source lead-in with the same native QC detector.
+            # Preserve the planned picture-event time instead of shifting the cue.
+            lead=qc["lead_silence"](Path(name))
+            duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",name],text=True).strip())
+            stop=min(duration,lead+1.5,d-relative+lead)
+            if stop<=lead:
+                raise RuntimeError(f"Empty effect after onset trim: {name}")
+            layer=dict(file=name,at=at+relative,bus="sfx",gain_db=-13 if relative else -10,trim=[lead,stop],fade_out=min(.12,(stop-lead)/4))
+            layers.append(layer)
+            audit.append(f"{at+relative}s | {event} | {sid} (CC0 editorial accent; lead trim {lead:.3f}s)")
+            print(f"Sound cue {name}: source lead {lead:.3f}s, event {at+relative:.2f}s",flush=True)
+        at+=d
+    Path("review/sound-audit.md").write_text("\n".join(audit)+"\nevents 12 · sounded 12 · silent by choice 0\n")
+    Path("audio/mix.json").write_text(json.dumps(dict(duration=45,out="audio/mix-v1.wav",shots="shots.json",layers=layers),indent=2))
+    issue=qc["sound_sync_line"]({"layers":layers})
+    if issue:
+        raise RuntimeError(f"Audio preflight: {issue}")
+    print("Native sound onset preflight: PASS",flush=True)
+    run(sys.executable,"tools/mix.py","audio/mix.json")
     # Native per-shot captures; keep draft resolution until user approval.
     for i,d in enumerate(DURATIONS):
         run("node","tools/capture.mjs","--url","engine/scene.html","--video",f"renders/S{i+1:02}.mp4",
             "--params",f"w=540&h=960&shot={i+1}","--workers","2","--format","jpeg","--quality","0.92",*flags)
     Path("renders/concat.txt").write_text("".join(f"file 'S{i+1:02}.mp4'\n" for i in range(6)))
     run("ffmpeg","-v","error","-y","-f","concat","-safe","0","-i","renders/concat.txt","-c","copy","renders/picture.mp4")
-    wav("audio/bed.wav",45,"bed")
-    layers.append(dict(file="audio/bed.wav",at=0,bus="ambience",gain_db=-12))
-    # Use the native CC0 library, not synthesized substitutes or fake license rows.
-    # The cues are editorial accents, not sound propagating through outer space.
-    at=0; audit=[]
-    for i,d in enumerate(DURATIONS):
-        for j,(relative,event) in enumerate([(0,ACTIONS[i]),(2,"Callout line reveals")]):
-            sid,name=selected[2*i+j]
-            layers.append(dict(file=name,at=at+relative,bus="sfx",gain_db=-13 if relative else -10,length=min(1.5,d-relative),fade_out=.12))
-            audit.append(f"{at+relative}s | {event} | {sid} (CC0 editorial accent)")
-        at+=d
-    Path("review/sound-audit.md").write_text("\n".join(audit)+"\nevents 12 · sounded 12 · silent by choice 0\n")
-    Path("audio/mix.json").write_text(json.dumps(dict(duration=45,out="audio/mix-v1.wav",shots="shots.json",layers=layers),indent=2))
-    run(sys.executable,"tools/mix.py","audio/mix.json")
     run(sys.executable,"tools/master_audio.py","audio/mix-v1.wav","renders/draft-v1.mp4","--video","renders/picture.mp4","--limit")
     # Do not suppress a failed QC gate. CI uploads the held draft for revision.
     run(sys.executable,"tools/make.py","check","renders/draft-v1.mp4")
