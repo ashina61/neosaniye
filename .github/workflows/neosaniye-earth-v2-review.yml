@@ -1,0 +1,61 @@
+name: NeoSaniye v2 creative review
+on:
+  pull_request:
+    paths:
+      - 'neosaniye_cinecode/episodes/earth_v2/**'
+      - '.github/workflows/neosaniye-earth-v2-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: earth-v2-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  visuals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Locate Chrome and verify tools
+        run: |
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -n "$chrome"
+          echo "CHROME_PATH=$chrome" >> "$GITHUB_ENV"
+          ffmpeg -version | head -n 1
+      - name: Native Three.js visual candidates
+        run: python3 neosaniye_cinecode/episodes/earth_v2/review.py visual "$RUNNER_TEMP/earth-v2"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earth-v2-visual-review
+          path: |
+            ${{ runner.temp }}/earth-v2/review/
+            ${{ runner.temp }}/earth-v2/LICENSES.csv
+          if-no-files-found: warn
+          retention-days: 7
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install local neural speech model
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg libsndfile1
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install "kokoro==0.9.4" soundfile numpy
+      - name: Generate three treated voice samples
+        run: python neosaniye_cinecode/episodes/earth_v2/review.py voice "$RUNNER_TEMP/earth-v2"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earth-v2-voice-auditions
+          path: ${{ runner.temp }}/earth-v2/review/voice-treated/
+          if-no-files-found: warn
+          retention-days: 7
