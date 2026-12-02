@@ -1,5 +1,5 @@
 // Three independent scene sets for the native CineCode starter.
-// Each is a style-frame candidate, not a finished film.
+// Native scene sets; time is deterministic and independent of playback order.
 import * as THREE from 'three';
 import {apply, orbit, dolly, EASE} from './camera.mjs';
 
@@ -70,5 +70,50 @@ export async function buildWorld({scene, camera, look, shot, duration}) {
       foam.forEach((m,i)=>{const z=-25+30*point(i),x=6-t*2.6+.6*(point(i+10)-.5);m.position.set(x,waveHeight(x,z,t)+.07,z);});
       apply(camera,{position:orbit([-3,.3,-4],EASE.inertia(Math.min(1,t/duration)),15,28,48,9),target:[-3,.3,-4],fov:52});};
   }
-  throw new Error('Unknown review shot '+shot);
+  if(shot===4) {
+    // Inertia on a physical tabletop: the turntable brakes, a loose sphere travels on.
+    scene.background=new THREE.Color(0x8a9ca2);scene.fog=new THREE.Fog(0x8a9ca2,12,38);
+    const desk=mesh(new THREE.BoxGeometry(9,.4,7),mat(0x77868b),0,-.25,0);
+    const disc=new THREE.Group();group.add(disc);
+    mesh(new THREE.CylinderGeometry(2.3,2.3,.16,100),mat(0x183645,{metalness:.35}),0,.12,0,disc);
+    const brass=mat(0xe0ba72,{metalness:.7,roughness:.35});
+    for(let j=0;j<24;j++){let a=j*Math.PI/12;const marker=mesh(new THREE.BoxGeometry(.08,.025,.25),brass,2.1*Math.cos(a),.215,2.1*Math.sin(a),disc);marker.rotation.y=-a+Math.PI/2;}
+    for(let j=0;j<4;j++)mesh(new THREE.TorusGeometry(.5+j*.45,.012,8,100),brass,0,.212,0,disc).rotation.x=-Math.PI/2;
+    const ball=mesh(new THREE.SphereGeometry(.26,40,24),mat(0xd9aa4c,{metalness:.58,roughness:.22}));
+    const trail=Array.from({length:16},()=>mesh(new THREE.SphereGeometry(.045,12,8),new THREE.MeshBasicMaterial({color:0xc77331})));
+    const brake=mesh(new THREE.BoxGeometry(.45,.15,.5),mat(0xa63225),2.47,.23,0);
+    const pos=(t)=>{const stop=duration*.4,w=1.2,a=.7+w*Math.min(stop,t),dt=Math.max(0,t-stop);return [1.45*Math.cos(a)-dt*1.45*w*Math.sin(a),.48,1.45*Math.sin(a)+dt*1.45*w*Math.cos(a)];};
+    return t=>{disc.rotation.y=1.2*Math.min(t,duration*.4);brake.position.x=2.8-.35*Math.min(1,t/(duration*.4));ball.position.set(...pos(t));trail.forEach((m,i)=>{m.visible=t>duration*.4&&t>i*.09;m.position.set(...pos(Math.max(0,t-i*.09)));m.position.y=.25;});
+      apply(camera,{position:orbit([0,0,0],EASE.inertia(t/duration),7,12,39,5.6),target:[0,.12,0],fov:51});};
+  }
+  if(shot===5) {
+    // Atmospheric cross-section, air motion relative to a stopped surface.
+    scene.background=new THREE.Color(0xb0cad7);scene.fog=new THREE.Fog(0xb0cad7,17,52);
+    mesh(new THREE.BoxGeometry(25,1,18),mat(0x64756a),0,-.5,0);
+    const hills=[];
+    for(let i=0;i<13;i++){let x=-11+i*1.7,h=1.1+point(i+55)*2;let m=mesh(new THREE.ConeGeometry(1.9,h,5),mat(i%2?0x9a9c84:0x748475),x,h/2,-3+point(i)*4);m.rotation.y=i;}
+    const bands=[];
+    for(let j=0;j<5;j++)for(let i=0;i<12;i++){
+      const m=mesh(new THREE.CapsuleGeometry(.035,.65,4,8),new THREE.MeshBasicMaterial({color:[0xc7f5fa,0x95dfe8,0x63bacb,0x4089a3,0xe8ecdb][j]}));m.rotation.z=-Math.PI/2;bands.push({m,j,i});}
+    const cloudMat=new THREE.MeshStandardMaterial({color:0xe4eef1,roughness:1});
+    const clouds=[];for(let i=0;i<32;i++){let m=mesh(new THREE.SphereGeometry(.55,12,8),cloudMat);m.scale.set(2.3,.58,1.4);clouds.push(m);}
+    return t=>{bands.forEach(({m,j,i})=>{m.position.set(-12+((i*2+t*(2.8+j*.7))%24),.9+j*.8+.12*Math.sin(t*2+i),2.5-j*.65);});
+      clouds.forEach((m,i)=>{m.position.set(-13+((i*.9+t*2.8)%26),4.7+point(i)*.8,-4+4*point(i+40));});
+      apply(camera,{position:dolly([8,5,15],[0,2.4,0],EASE.inertia(t/duration),16,12),target:[0,2.4,0],fov:52});};
+  }
+  if(shot===6) {
+    // Final diagram: fixed globe, animated independent momentum arcs.
+    scene.background=new THREE.Color(0x253b4d);
+    const texture=await new THREE.TextureLoader().loadAsync('./assets/earth.jpg');texture.colorSpace=THREE.SRGBColorSpace;
+    const earth=mesh(new THREE.SphereGeometry(1.45,96,64),mat(0xffffff,{map:texture}));earth.rotation.y=.8;
+    const rings=[];const beads=[];
+    for(let j=0;j<3;j++){const ring=new THREE.Group();group.add(ring);ring.rotation.x=Math.PI/2;ring.position.y=(j-1)*.63;
+      let radius=Math.sqrt(1.7**2-ring.position.y**2);
+      mesh(new THREE.TorusGeometry(radius,.015,8,128),new THREE.MeshBasicMaterial({color:0x79bacb,transparent:true,opacity:.5}),0,0,0,ring);
+      for(let i=0;i<8;i++){let m=mesh(new THREE.ConeGeometry(.055,.21,12),new THREE.MeshBasicMaterial({color:0xffca79}),0,0,0,ring);beads.push({m,i,j,radius});}
+      rings.push(ring);}
+    return t=>{beads.forEach(({m,i,j,radius})=>{let a=i*Math.PI/4+t*(.6+j*.18);m.position.set(radius*Math.cos(a),radius*Math.sin(a),0);m.rotation.z=a;});
+      apply(camera,{position:orbit([0,0,0],EASE.inertia(t/duration),6.1,18,37,.7),target:[0,0,0],fov:53});};
+  }
+  throw new Error('Unknown film shot '+shot);
 }
