@@ -1,0 +1,59 @@
+name: NeoSaniye V2 full film
+on:
+  pull_request:
+    paths:
+      - 'neosaniye_cinecode/episodes/earth_v2/produce.py'
+      - 'neosaniye_cinecode/episodes/earth_v2/world.mjs'
+      - 'neosaniye_cinecode/episodes/earth_v2/review.py'
+      - 'neosaniye_cinecode/episodes/earth_v2/sound_assets.py'
+      - '.github/workflows/neosaniye-earth-v2-film.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: earth-v2-film-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install proven rendering and neural voice dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg libsndfile1
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -n "$chrome"
+          echo "CHROME_PATH=$chrome" >> "$GITHUB_ENV"
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install "kokoro==0.9.4" soundfile numpy
+          node --check neosaniye_cinecode/episodes/earth_v2/world.mjs
+          python -m py_compile neosaniye_cinecode/episodes/earth_v2/*.py
+      - name: Produce 45-second Full HD native film and run original QC
+        run: python neosaniye_cinecode/episodes/earth_v2/produce.py "$RUNNER_TEMP/earth-v2-film" --size 1080x1920
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earth-v2-full-film-review
+          path: |
+            ${{ runner.temp }}/earth-v2-film/renders/draft-v2.mp4
+            ${{ runner.temp }}/earth-v2-film/renders/animatic-v2.mp4
+            ${{ runner.temp }}/earth-v2-film/review/stills/
+            ${{ runner.temp }}/earth-v2-film/review/qc-draft-v2/
+            ${{ runner.temp }}/earth-v2-film/review/sound-audit.md
+            ${{ runner.temp }}/earth-v2-film/logs/
+            ${{ runner.temp }}/earth-v2-film/captions.srt
+            ${{ runner.temp }}/earth-v2-film/shots.json
+            ${{ runner.temp }}/earth-v2-film/LICENSES.csv
+            ${{ runner.temp }}/earth-v2-film/audio/mix.json
+            ${{ runner.temp }}/earth-v2-film/STATE.md
+          if-no-files-found: warn
+          retention-days: 7
