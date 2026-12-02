@@ -7,12 +7,12 @@ from sound_assets import prepare_effects
 
 # world, seconds, voice, on-screen copy, subject action, camera
 SHOTS=[
- (1,5,"Earth spins at astonishing speed.","EARTH IN MOTION","The textured Earth and equatorial markers rotate.","orbit"),
- (4,8,"At the equator, roughly sixteen hundred seventy kilometers hourly.","1,670 KM/H AT THE EQUATOR","A turntable brakes and a loose ball travels onward.","orbit"),
- (2,8,"Imagine the ground suddenly stopping. Loose objects keep moving.","THE GROUND STOPS","Cars and lightweight debris continue across the stationary street.","dolly in"),
- (5,8,"Air keeps its momentum, producing extraordinarily powerful winds.","AIR KEEPS MOVING","Clouds and air tracers sweep across stationary hills.","dolly in"),
+ (1,4,"Earth spins at astonishing speed.","EARTH IN MOTION","The textured Earth and equatorial markers rotate.","orbit"),
+ (4,7,"At the equator, roughly sixteen hundred seventy kilometers hourly.","1,670 KM/H AT THE EQUATOR","A turntable brakes and a loose ball travels onward.","orbit"),
+ (2,10,"Imagine the ground suddenly stopping. Loose objects keep moving.","THE GROUND STOPS","Cars and lightweight debris continue across the stationary street.","dolly in"),
+ (5,6,"Air keeps its momentum, producing extraordinarily powerful winds.","AIR KEEPS MOVING","Clouds and air tracers sweep across stationary hills.","dolly in"),
  (3,9,"Ocean water would continue moving, threatening coastal communities.","OCEANS KEEP MOVING","An illustrative wave front advances toward the coast.","orbit"),
- (6,7,"Momentum remains. This is a thought experiment, not a prediction.","MOMENTUM REMAINS","Momentum arrows circulate around a fixed Earth.","orbit"),
+ (6,9,"Momentum remains. This is a thought experiment.","MOMENTUM REMAINS","Momentum arrows circulate around a fixed Earth.","orbit"),
 ]
 FLAGS=["--flags","--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader"]
 FPS=24
@@ -36,6 +36,13 @@ def script(size):
     Path("INTERVIEW.md").write_text("# Brief\nVertical English science film, no paid API; distinct environments and neural narration.\n")
     Path("research/facts.md").write_text("# Scientific framing\nEquatorial surface speed approximately 1670 km/h (NASA Earth Fact Sheet, https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html). Inertia: atmosphere, ocean and unsecured objects initially retain their motion if the solid Earth instantaneously stops. This is an impossible idealized thought experiment, not a simulation or prediction of local wave heights or winds.\n")
     run(sys.executable,"tools/validate_shots.py","shots.json")
+    qc=runpy.run_path(str(Path("tools/make.py").resolve()))
+    bounds=[0]
+    for _,d,*_ in SHOTS: bounds.append(bounds[-1]+d)
+    if bounds[-1]!=45:raise RuntimeError("Timeline must be 45 seconds")
+    issue=qc["rhythm_line"](bounds,Path("STATE.md").read_text())
+    if issue:raise RuntimeError(f"Timeline preflight: {issue}")
+    print("Native rhythm preflight: PASS",flush=True)
 
 def narration():
     import numpy as np
@@ -60,6 +67,11 @@ def narration():
         layers.append(dict(file=str(f),at=offset+.2,bus="dialogue",gain_db=0))
         caps.append((offset+.2,offset+.2+dur,words))
         offset+=d
+    qc=runpy.run_path(str(Path("tools/make.py").resolve()))
+    issue=qc["ending_line"]([(a,b) for a,b,_ in caps],45)
+    if issue:raise RuntimeError(f"Ending preflight: {issue}")
+    if 45-caps[-1][1]<2.3:raise RuntimeError("Reserve at least 2.3 seconds after final narration")
+    print(f"Native ending preflight: PASS ({45-caps[-1][1]:.2f}s hold)",flush=True)
     Path("captions.srt").write_text("\n\n".join(f"{i+1}\n{stamp(a)} --> {stamp(b)}\n{c}" for i,(a,b,c) in enumerate(caps))+"\n")
     return layers
 
