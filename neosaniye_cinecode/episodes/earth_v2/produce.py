@@ -14,7 +14,6 @@ SHOTS=[
  (3,9,"Ocean water would continue moving, threatening coastal communities.","OCEANS KEEP MOVING","An illustrative wave front advances toward the coast.","orbit"),
  (6,7,"Momentum remains. This is a thought experiment, not a prediction.","MOMENTUM REMAINS","Momentum arrows circulate around a fixed Earth.","orbit"),
 ]
-# One second of extra reading room is reserved for the last beat.
 FLAGS=["--flags","--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader"]
 FPS=24
 
@@ -89,7 +88,7 @@ def picture(w,h):
     p=Path("engine/scene.html");s=p.read_text()
     marker="const OVERLAY = ["
     start=s.index(marker);end=s.index("];",start)+2
-    s=s[:start]+"""const OVERLAY = [{t:[0.15,DURATION],text:q.get('title')||'',y:0.76}];"""+s[end:]
+    s=s[:start]+"""const OVERLAY = [{t:[0.15,DURATION],text:q.get('title')||'',y:0.72,size:0.045}];"""+s[end:]
     p.write_text(s)
     Path("review/stills").mkdir(exist_ok=True)
     for i,(world,d,_,title,_,_) in enumerate(SHOTS,1):
@@ -97,6 +96,10 @@ def picture(w,h):
         sid=f"S{i:02}"
         run("node","tools/capture.mjs","--url","engine/scene.html","--out",f"review/{sid}","--frames",str(d*12),"--params",params,*FLAGS)
         shutil.copy2(next(Path(f"review/{sid}").glob("*.png")),f"review/stills/{sid}.png")
+    run(sys.executable,"tools/animatic.py","shots.json","--out","renders/animatic-v2.mp4","--stills","review/stills","--vo","audio/mix-v1.wav")
+    for i,(world,d,_,title,_,_) in enumerate(SHOTS,1):
+        params=urlencode(dict(look="cinematic-realistic",w=w,h=h,shot=world,duration=d,samples=1,title=title))
+        sid=f"S{i:02}"
         run("node","tools/capture.mjs","--url","engine/scene.html","--video",f"renders/{sid}.mp4","--params",params,"--workers","2","--format","jpeg","--quality","0.94",*FLAGS)
         if abs(measure(f"renders/{sid}.mp4")-d)>.05:raise RuntimeError(f"Wrong shot duration {sid}")
     Path("renders/concat.txt").write_text("".join(f"file 'S{i:02}.mp4'\n" for i in range(1,7)))
