@@ -65,10 +65,11 @@ export async function buildWorld({scene, camera, look, shot, duration}) {
     for(let i=0;i<26;i++){let z=5-i*1.1,h=.7+point(i+20)*2.6;mesh(new THREE.BoxGeometry(.75,h,.8),mat([0xd8c6a6,0xe0dbce,0xa2aba8][i%3]),-6.8-point(i+3)*3,h/2+.9,z);}
     const foam=[];const foamMat=new THREE.MeshBasicMaterial({color:0xd5f1f1});
     for(let i=0;i<100;i++)foam.push(mesh(new THREE.SphereGeometry(.055,6,4),foamMat));
-    const waveHeight=(x,z,t)=>.24*Math.sin(x*.8+z*.27-t*2)+1.05*Math.exp(-((x-(6-t*2.6))**2)/3.2)*(1+.13*Math.sin(z*.7));
+    const crest=t=>7-12*Math.min(1,t/duration);
+    const waveHeight=(x,z,t)=>.32*Math.sin(x*.8+z*.27-t*2.4)+2.15*Math.exp(-((x-crest(t))**2)/2.6)*(1+.16*Math.sin(z*.7-t));
     return t=>{const pos=seaGeo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i)-8;pos.setY(i,waveHeight(x,z,t));}pos.needsUpdate=true;seaGeo.computeVertexNormals();
-      foam.forEach((m,i)=>{const z=-25+30*point(i),x=6-t*2.6+.6*(point(i+10)-.5);m.position.set(x,waveHeight(x,z,t)+.07,z);});
-      apply(camera,{position:orbit([-3,.3,-4],EASE.inertia(Math.min(1,t/duration)),15,28,48,9),target:[-3,.3,-4],fov:52});};
+      foam.forEach((m,i)=>{const z=-25+30*point(i),x=crest(t)+.6*(point(i+10)-.5);m.position.set(x,waveHeight(x,z,t)+.12,z);m.scale.set(2.4,1,1.8);});
+      apply(camera,{position:orbit([1,.4,-4],EASE.inertia(Math.min(1,t/duration)),12,26,67,6.5),target:[1,.4,-4],fov:55});};
   }
   if(shot===4) {
     // Inertia on a physical tabletop: the turntable brakes, a loose sphere travels on.
