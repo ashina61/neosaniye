@@ -1,9 +1,15 @@
-# OpenMontage
+# NeoSaniye agent entry point
 
-**MANDATORY: Read `AGENT_GUIDE.md` before responding to ANY user message.**
+## Video and film production: upstream CineCode only
 
-Do not act on the user's request until you have read AGENT_GUIDE.md.
-It contains routing rules that determine your first action based on what the user asked.
-Skipping it WILL cause you to take the wrong action.
+For a film, Short, animation, explainer, advertising or video production request, use the unmodified upstream CineCode skill as the production authority. Do not route these requests through OpenMontage, PRODUCE.md, old episode scripts, or a replacement Python orchestration pipeline.
 
-There are no instructions in this file. All instructions are in AGENT_GUIDE.md.
+- Claude Code: read `~/.claude/skills/cinecode/SKILL.md`.
+- Codex: read `~/.agents/skills/cinecode/SKILL.md` (or the project's installed CineCode skill).
+- Cursor: read `~/.cursor/skills/cinecode/SKILL.md`.
+
+If it is not installed, run `python3 neosaniye_cinecode/install_skill.py --agent <claude|codex|cursor>`, then load the installed SKILL.md and follow its actual mode, purpose, references, creative gates and tools. A session restart may be necessary for automatic skill discovery. Do not replace the skill's creative work with a fixed CI script.
+
+Create a separate film workspace under `projects/cinecode-films/`, never inside the skill. Use the upstream init and production tools directly. Follow the user's chosen pace. Use actual style/reference boards, voice auditions and treatment, scene review and independent viewer where available; never claim a gate passed without the relevant evidence. Render drafts before final, preserve quality checks and licensing. No paid services or external API calls that incur charges without explicit authorization. Do not silently fall back to raw eSpeak or the old NeoSaniye engine. Native TTS requires its own configured key for English. Ask for or accept approved narration if no suitable authorized voice provider is available. No automatic publishing.
+
+For non-film maintenance and legacy OpenMontage work, read AGENT_GUIDE.md and follow its applicable rules. CineCode film requests are explicitly exempt from OpenMontage Rule Zero. Do not apply both production systems to the same film.
