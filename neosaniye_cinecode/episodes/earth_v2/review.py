@@ -14,7 +14,7 @@ def init(dest):
     run(sys.executable,NATIVE,"init",dest,"--title","Earth stops: visual development")
     (dest/"STATE.md").write_text("# Earth stops: revision 2\n- **Phase:** visual and voice audition, no final approved\n- **Format:** 45 s, 9:16, 1080x1920, 24 fps\n- **Purpose:** cinematic science explanation\n- **Medium:** 3D illustrative documentary\n- **Look:** native cinematic-realistic preset, provisional\n- **Music:** undecided\n- **Approved gates:** none\n")
 
-def visual(dest):
+def setup_visual(dest):
     import csv
     engine=dest/"engine"
     run("npm","install","--no-audit","--no-fund","--no-save","three@0.186.1","postprocessing@6.39.5",cwd=engine)
@@ -32,11 +32,14 @@ def visual(dest):
 const setTime = await buildWorld({scene,camera,look,shot:Number(q.get('shot')||1),duration:DURATION});
 """+s[end:]
     s=s.replace("import * as THREE from 'three';","import * as THREE from 'three';\nimport {buildWorld} from './world.mjs';")
-    s=s.replace("const FPS = look.render.fps, DURATION = 4,","const FPS = 24, DURATION = 4,")
+    s=s.replace("const FPS = look.render.fps, DURATION = 4,","const FPS = 24, DURATION = Number(q.get('duration')||4),")
     s=s.replace("https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","./node_modules/three/build/three.module.js").replace("https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/","./node_modules/three/examples/jsm/").replace("https://cdn.jsdelivr.net/npm/postprocessing@6.39.5/build/index.js","./node_modules/postprocessing/build/index.js")
     p.write_text(s)
     with (dest/"LICENSES.csv").open("a",newline="") as f:
         csv.writer(f).writerow(["engine/assets/earth.jpg","Blue Marble land and shallow water","NASA GSFC / Reto Stockli and team","https://commons.wikimedia.org/wiki/File:Land_shallow_topo_2048.jpg","public domain","https://www.nasa.gov/nasa-brand-center/images-and-media/","NASA Earth Observatory","mapped to sphere","","orbit shot","source: NASA"])
+
+def visual(dest):
+    setup_visual(dest)
     flags=["--flags","--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader"]
     review=dest/"review"
     for i,name in enumerate(["01-orbit","02-street","03-coast"],1):
