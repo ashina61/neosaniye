@@ -1,0 +1,41 @@
+name: CineCode upstream tests
+on:
+  push:
+    branches: [cinecode-clean]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify pinned upstream
+        run: |
+          test "$(git -C cinecode rev-parse HEAD)" = "610a8504f8348475ba788082deb576d3ea28348b"
+          test -z "$(git -C cinecode status --porcelain)"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg
+          ffmpeg -hide_banner -version
+          ffprobe -hide_banner -version
+      - name: Run original CineCode tests
+        working-directory: cinecode
+        env:
+          CINECODE_BROWSER_TESTS: "1"
+          CINECODE_NO_OPEN: "1"
+          PYTHONUTF8: "1"
+        run: |
+          export CINECODE_SPARKS="$RUNNER_TEMP/sparks.json"
+          python -m unittest discover -s tests -v
