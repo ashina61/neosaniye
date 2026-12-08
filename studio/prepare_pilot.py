@@ -31,6 +31,10 @@ def main():
     start = source.index("const CUES =")
     end = source.index("// ============================== HELPERS (picture)", start)
     source = source[:start] + (PILOT / "scenes.js").read_text(encoding="utf-8") + "\n" + source[end:]
+    marker = "ctx.save(); sc.draw(ctx, clamp((t - sc.from) / (sc.to - sc.from)), t, S); ctx.restore();"
+    if source.count(marker) != 1:
+        raise SystemExit("Upstream drawScene marker changed")
+    source = source.replace(marker, marker + " nsCaption(ctx, t, S);", 1)
     html.write_text(source, encoding="utf-8")
     for name in ("STATE.md", "SOURCES.md"):
         shutil.copyfile(PILOT / name, FILM / name)

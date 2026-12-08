@@ -17,3 +17,7 @@ See [studio/PROFILE.md](studio/PROFILE.md) and [pilot brief](studio/pilot/STATE.
 [Actions](https://github.com/ashina61/neosaniye/actions?query=branch%3Acinecode-clean)
 
 The old main branch is unchanged. Do not merge until tests and an actual draft have been reviewed.
+
+## Provisional English draft
+
+After preparing the pilot and installing the tested local voice requirements, run `python3 studio/prepare_narration.py` from the repository root, then `python3 tools/make.py draft` from `productions/moon-phases`. The GitHub workflow does the same. The pinned CineCode kit remains unchanged; Kokoro is a local narration input, not a replacement renderer. The draft uses Michael provisionally and no music; final approval and listening are still required. A held draft is included with logs for diagnosis, never declared delivered.

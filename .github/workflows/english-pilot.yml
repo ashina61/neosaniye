@@ -86,3 +86,67 @@ jobs:
           path: productions/voice-auditions/
           if-no-files-found: error
           retention-days: 7
+  draft:
+    needs: [pilot, voice-audition]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CINECODE_NO_OPEN: "1"
+      PYTHONUTF8: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install rendering and local voice tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg espeak-ng libsndfile1
+          google-chrome --version
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install -r studio/requirements-voice.txt
+      - name: Prepare original CineCode Quick workspace
+        run: python3 studio/prepare_pilot.py
+      - name: Generate and treat narration, measure cues, build mix and captions
+        run: python3 studio/prepare_narration.py
+      - name: Native CineCode draft render and quality checks
+        working-directory: productions/moon-phases
+        run: python3 tools/make.py draft --workers 2
+      - name: Verify delivered draft is real MP4 with audio and video
+        working-directory: productions/moon-phases
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          files=list(Path('.').glob('*-draft.mp4'))
+          assert len(files)==1, files
+          data=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(files[0])],text=True))
+          assert {s['codec_type'] for s in data['streams']} >= {'audio','video'}
+          v=next(s for s in data['streams'] if s['codec_type']=='video')
+          assert (v['width'],v['height']) == (540,960)
+          assert abs(float(data['format']['duration'])-36)<0.5
+          print(json.dumps(data,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: english-pilot-draft
+          path: |
+            productions/moon-phases/*-draft.mp4
+            productions/moon-phases/renders/draft-v*.mp4
+            productions/moon-phases/English.srt
+            productions/moon-phases/audio/narration-timing.json
+            productions/moon-phases/review/
+            productions/moon-phases/logs/
+            productions/moon-phases/STATE.md
+            productions/moon-phases/LICENSES.csv
+          if-no-files-found: warn
+          retention-days: 7

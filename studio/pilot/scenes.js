@@ -1,5 +1,6 @@
 const CUES = { hook: 0, light: 6, orbit: 13, phases: 22, reveal: 28, end: DURATION };
 const VO = [];
+const NS_SPEECH = [];
 const CAPTIONS = null;
 const CAPTION_STYLE = { role:'display', accentRole:'display', size:0.062, caps:false, ink:PALETTE.ink, hi:PALETTE.ink, accent:PALETTE.accent, punch:0.07 };
 const SCENES = [
@@ -12,14 +13,16 @@ const SCENES = [
 const SFX = [{at:6,voice:'whoosh',dur:0.7,gain:0.18,wet:0.1},{at:13,voice:'hit',gain:0.25,wet:0.15},{at:22,voice:'tick',gain:0.2,wet:0.1},{at:28,voice:'hit',gain:0.3,wet:0.2}];
 const ROOM = {secs:1.4,decay:2.5,tone:4000};
 const ARRANGEMENT = [{section:'sound design',from:0,to:DURATION,parts:[]}];
-function score(ctx,out) {} // No music selected for preview.
+function score(ctx,out) {
+  // No music in this provisional draft.
+}
 function nsBase(g,S,heading,sub){
  g.scale(S.W/1080,S.H/1920);
  const grad=g.createLinearGradient(0,0,1080,1920);grad.addColorStop(0,'#10202d');grad.addColorStop(1,'#2c4150');g.fillStyle=grad;g.fillRect(0,0,1080,1920);
  const r=rng(71);for(let i=0;i<110;i++){let x=70+r()*940,y=340+r()*1130;g.fillStyle='rgba(238,225,198,'+(0.1+r()*0.3)+')';g.fillRect(x,y,1+r()*3,1+r()*3);}
  g.strokeStyle='#668196';g.lineWidth=2;g.strokeRect(60,80,960,1700);
  nsText(g,'NEOSANIYE  /  SPACE SCIENCE',90,155,28,'#e2aa58','left');
- nsText(g,heading,540,290,60,'#eee1c6');nsText(g,sub,540,1590,37,'#eee1c6');
+ nsText(g,heading,540,290,60,'#eee1c6');if (!NS_SPEECH.length) nsText(g,sub,540,1590,37,'#eee1c6');
 }
 function nsText(g,s,x,y,sz,c,align='center'){g.font='600 '+sz+'px sans-serif';g.textAlign=align;g.textBaseline='middle';g.fillStyle=c;g.fillText(s,x,y,900);}
 function nsDisk(g,x,y,r,phase,rotation=0){
@@ -39,3 +42,19 @@ function nsLight(g,k,t,S){nsBase(g,S,'ONE SUNLIT HALF','Sunlight illuminates hal
 function nsOrbit(g,k,t,S){nsBase(g,S,'A MOVING VIEWPOINT','Orbit changes our viewing angle.');const cx=570,cy=950,R=310;g.strokeStyle='#668196';g.setLineDash([14,15]);g.lineWidth=3;g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.stroke();g.setLineDash([]);g.fillStyle='#4e7990';g.beginPath();g.arc(cx,cy,105,0,Math.PI*2);g.fill();g.fillStyle='#94b19f';g.beginPath();g.ellipse(cx-15,cy-20,45,20,-.5,0,Math.PI*2);g.fill();nsText(g,'EARTH',cx,cy+150,33,'#eee1c6');let a=-Math.PI/2+k*Math.PI*2;let mx=cx+Math.cos(a)*R,my=cy+Math.sin(a)*R;g.strokeStyle='#e2aa58';g.lineWidth=3;g.beginPath();g.moveTo(cx,cy);g.lineTo(mx,my);g.stroke();nsDisk(g,mx,my,64,.5,Math.PI);nsText(g,'SUNLIGHT FROM LEFT',540,500,31,'#e2aa58');nsText(g,'Not to scale',540,1430,26,'#b5c3cb');}
 function nsPhases(g,k,t,S){nsBase(g,S,'FOUR PHASE VIEWS','A different portion comes into view.');let labels=['CRESCENT','FIRST QUARTER','FULL','LAST QUARTER'];let phases=[.18,.5,1,.5];for(let i=0;i<4;i++){let x=310+(i%2)*460,y=700+Math.floor(i/2)*520;g.globalAlpha=0.38+0.62*Math.min(1,Math.max(0,k*4.6-i));nsDisk(g,x,y,165,phases[i],i===3?Math.PI:0);nsText(g,labels[i],x,y+215,30,'#eee1c6');}g.globalAlpha=1;}
 function nsReveal(g,k,t,S){nsBase(g,S,'THE MOON STAYS ROUND','Only our view of its lit half changes.');nsDisk(g,540,925,330,.1+.9*(.5-.5*Math.cos(Math.PI*k)));nsText(g,'LIGHT + VIEWING ANGLE',540,1390,36,'#e2aa58');}
+
+// Phrase-level captions follow individually generated and measured narration clips.
+// Draw after the scene with a phone-safe margin, away from the Shorts action buttons.
+function nsCaption(g,t,S) {
+ const c=NS_SPEECH.find(x=>t>=x.start&&t<x.end);
+ if(!c)return;
+ g.save();g.setTransform(S.W/1080,0,0,S.H/1920,0,0);
+ g.font='600 42px sans-serif';g.textAlign='center';g.textBaseline='middle';
+ const words=c.text.split(' '),lines=[];let row='';
+ for(const w of words){let next=row?row+' '+w:w;if(g.measureText(next).width>750&&row){lines.push(row);row=w;}else row=next;}
+ if(row)lines.push(row);
+ const y=1515, h=lines.length*55+34;
+ g.fillStyle='rgba(12,24,34,0.92)';g.fillRect(95,y-20,820,h);
+ g.fillStyle='#fff4dd';lines.forEach((line,i)=>g.fillText(line,505,y+18+i*55));
+ g.restore();
+}
