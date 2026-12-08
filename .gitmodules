@@ -1,0 +1,3 @@
+[submodule "cinecode"]
+	path = cinecode
+	url = https://github.com/sarpstar/cinecode.git
