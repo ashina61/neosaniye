@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Prepare an isolated native CineCode Quick film. Never edit the pinned kit."""
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
@@ -23,7 +22,7 @@ def main():
     for old, new in [
         ("const TITLE = 'Untitled';", "const TITLE = 'Why the Moon Changes Shape';"),
         ("const DURATION = 8;", "const DURATION = 36;"),
-        ("lang: 'tr',", "lang: 'en',"),
+        ("const TYPE = {\n  lang: 'tr',", "const TYPE = {\n  lang: 'en',"),
         ("const PALETTE = { ...LOOK.palette };", "const PALETTE = {bg:'#172838',ink:'#eee1c6',accent:'#e2aa58',dim:'#4e7990'};")
     ]:
         if source.count(old) != 1:
