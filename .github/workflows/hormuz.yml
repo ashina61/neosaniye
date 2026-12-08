@@ -36,6 +36,10 @@ jobs:
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
           python -m pip install -r studio/requirements-voice.txt
           test "$(git -C cinecode rev-parse HEAD)" = "610a8504f8348475ba788082deb576d3ea28348b"
+      - name: Check Python and scene syntax before production
+        run: |
+          python3 -m py_compile studio/prepare_hormuz.py
+          node --check studio/hormuz/scenes.js
       - name: Generate continuous narration and original CineCode scenes
         run: python3 studio/prepare_hormuz.py
       - name: Native scene stills
@@ -61,7 +65,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hormuz-english-draft
+          name: hormuz-english-draft-v2
           path: |
             productions/hormuz/*-draft.mp4
             productions/hormuz/renders/draft-v*.mp4

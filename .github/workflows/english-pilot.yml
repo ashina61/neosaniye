@@ -3,7 +3,11 @@ on:
   push:
     branches: [cinecode-clean]
     paths:
-      - 'studio/**'
+      - 'studio/pilot/**'
+      - 'studio/prepare_pilot.py'
+      - 'studio/prepare_narration.py'
+      - 'studio/audition.py'
+      - 'studio/requirements-voice.txt'
       - '.github/workflows/english-pilot.yml'
   workflow_dispatch:
 permissions:
