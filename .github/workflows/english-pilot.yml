@@ -1,0 +1,51 @@
+name: NeoSaniye English pilot stills
+on:
+  push:
+    branches: [cinecode-clean]
+    paths:
+      - 'studio/**'
+      - '.github/workflows/english-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CINECODE_NO_OPEN: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install and verify tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg
+          google-chrome --version
+          ffmpeg -version
+          test "$(git -C cinecode rev-parse HEAD)" = "610a8504f8348475ba788082deb576d3ea28348b"
+      - name: Prepare pilot using original CineCode
+        run: python3 studio/prepare_pilot.py
+      - name: Render first two scenes with native stills tool
+        working-directory: productions/moon-phases
+        run: python3 tools/make.py stills --at 1,11
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: english-pilot-preview
+          path: |
+            productions/moon-phases/review/
+            productions/moon-phases/logs/
+            productions/moon-phases/STATE.md
+            productions/moon-phases/SOURCES.md
+          if-no-files-found: warn
+          retention-days: 7
