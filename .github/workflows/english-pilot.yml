@@ -35,9 +35,17 @@ jobs:
           test "$(git -C cinecode rev-parse HEAD)" = "610a8504f8348475ba788082deb576d3ea28348b"
       - name: Prepare pilot using original CineCode
         run: python3 studio/prepare_pilot.py
-      - name: Render first two scenes with native stills tool
+      - name: Render all five scenes with native stills tool
         working-directory: productions/moon-phases
-        run: python3 tools/make.py stills --at 1,11
+        run: python3 tools/make.py stills --at 1,10,17,25,32
+      - name: Verify five actual preview images
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          frames = list(Path('productions/moon-phases/review/stills-1').glob('*.jpg'))
+          assert len(frames) == 5 and all(p.stat().st_size > 0 for p in frames), frames
+          assert Path('productions/moon-phases/review/stills-1.jpg').stat().st_size > 0
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -48,4 +56,33 @@ jobs:
             productions/moon-phases/STATE.md
             productions/moon-phases/SOURCES.md
           if-no-files-found: warn
+          retention-days: 7
+  voice-audition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU-only audition dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q espeak-ng libsndfile1 ffmpeg
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install -r studio/requirements-voice.txt
+      - name: Generate three English voice auditions
+        run: python studio/audition.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: english-voice-auditions
+          path: productions/voice-auditions/
+          if-no-files-found: error
           retention-days: 7

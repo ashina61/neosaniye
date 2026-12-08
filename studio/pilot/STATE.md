@@ -17,7 +17,7 @@
 - **Last output:** none yet
 - **Open notes:** no approval or voice selection yet
 - **Revision round:** 0 of 2
-- **Next action:** render and review two initial stills (1 s, 11 s); review remaining scenes before draft.
+- **Next action:** render and review all five stills (1, 10, 17, 25, 32 s); compare three English voice auditions before draft.
 
 ## Narration (proposed English)
 
