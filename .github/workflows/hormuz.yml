@@ -1,0 +1,76 @@
+name: NeoSaniye Hormuz English draft
+on:
+  push:
+    branches: [cinecode-clean]
+    paths:
+      - 'studio/hormuz/**'
+      - 'studio/prepare_hormuz.py'
+      - '.github/workflows/hormuz.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CINECODE_NO_OPEN: "1"
+      PYTHONUTF8: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg espeak-ng libsndfile1
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install -r studio/requirements-voice.txt
+          test "$(git -C cinecode rev-parse HEAD)" = "610a8504f8348475ba788082deb576d3ea28348b"
+      - name: Generate continuous narration and original CineCode scenes
+        run: python3 studio/prepare_hormuz.py
+      - name: Native scene stills
+        working-directory: productions/hormuz
+        run: |
+          AT=$(python3 -c 'import json; b=json.load(open("audio/narration-timing.json"))["bounds"]; print(",".join(str(round((a+c)/2,2)) for a,c in zip(b,b[1:])))')
+          python3 tools/make.py stills --at "$AT"
+      - name: Native CineCode draft and QC
+        working-directory: productions/hormuz
+        run: python3 tools/make.py draft --workers 2
+      - name: Verify delivered video and audio
+        working-directory: productions/hormuz
+        run: |
+          python3 - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          p=list(Path('.').glob('*-draft.mp4'))
+          assert len(p)==1,p
+          d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p[0])],text=True))
+          assert {s['codec_type'] for s in d['streams']} >= {'video','audio'}
+          assert abs(float(d['format']['duration'])-60)<.5
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hormuz-english-draft
+          path: |
+            productions/hormuz/*-draft.mp4
+            productions/hormuz/renders/draft-v*.mp4
+            productions/hormuz/English.srt
+            productions/hormuz/audio/narration-timing.json
+            productions/hormuz/review/
+            productions/hormuz/logs/
+            productions/hormuz/STATE.md
+            productions/hormuz/SOURCES.md
+            productions/hormuz/LICENSES.csv
+          if-no-files-found: warn
+          retention-days: 7
