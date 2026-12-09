@@ -1,0 +1,73 @@
+name: NeoSaniye Hormuz V8 Film mode proof
+on:
+  push:
+    branches: [cinecode-clean]
+    paths:
+      - 'studio/hormuz-film/**'
+      - '.github/workflows/hormuz-film.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  style-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CINECODE_NO_OPEN: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check pinned upstream kit and tools
+        run: |
+          test "$(git -C cinecode rev-parse HEAD)" = "610a8504f8348475ba788082deb576d3ea28348b"
+          node --check studio/hormuz-film/world.mjs
+          ffmpeg -version
+          google-chrome --version
+      - name: Initialize original Film mode and author scene
+        run: |
+          mkdir -p productions
+          python3 cinecode/scripts/init_film.py productions/hormuz-v8 --title "Hormuz V8"
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path("productions/hormuz-v8")
+          assert (root/"engine/scene.html").is_file() and not (root/"film.html").exists()
+          p=root/"engine/scene.html"
+          s=p.read_text(encoding="utf-8")
+          start=s.index("// ---------------------------------------------------------------- world")
+          end=s.index("// The film's type by role", start)
+          world=Path("studio/hormuz-film/world.mjs").read_text(encoding="utf-8")
+          s=s[:start]+world+"\n"+s[end:]
+          s=s.replace("lang: 'tr', roles:", "lang: 'en', roles:", 1)
+          p.write_text(s,encoding="utf-8")
+          (root/"review/production-card.md").write_text(Path("studio/hormuz-film/STATE.md").read_text(encoding="utf-8"),encoding="utf-8")
+          PY
+      - name: Native three.js deterministic render verification
+        working-directory: productions/hormuz-v8
+        run: |
+          node tools/capture.mjs --url engine/scene.html --probe --params "look=cinematic-realistic&w=540&h=960"
+          node tools/capture.mjs --url engine/scene.html --verify --params "look=cinematic-realistic&w=540&h=960"
+      - name: Native style proof frames
+        working-directory: productions/hormuz-v8
+        run: |
+          node tools/capture.mjs --url engine/scene.html --out review/style-opening --start 12 --end 12 --workers 1 --params "look=cinematic-realistic&w=1080&h=1920"
+          node tools/capture.mjs --url engine/scene.html --out review/style-atlas --start 48 --end 48 --workers 1 --params "look=cinematic-realistic&w=1080&h=1920&shot=atlas"
+          test "$(find review -type f -name '*.png' | wc -l)" -ge 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hormuz-v8-film-style-proof
+          path: |
+            productions/hormuz-v8/review/
+            productions/hormuz-v8/logs/
+            productions/hormuz-v8/engine/scene.html
+          if-no-files-found: warn
+          retention-days: 7
