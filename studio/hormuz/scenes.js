@@ -4,12 +4,24 @@ const NS_SPEECH = __CAPTIONS__;
 const CAPTIONS = null;
 const CAPTION_STYLE = {role:'display',accentRole:'display',size:.06,ink:PALETTE.ink,hi:PALETTE.ink,accent:PALETTE.accent,punch:0};
 const NS_DRAWS=[hook,map,oil,gas,news,shipping,pipes,world];
-const SCENES=NS_DRAWS.map((draw,i)=>({from:CUES[i],to:CUES[i+1],draw,action:['Moving tankers squeeze through a narrow schematic waterway','Coastlines reveal and route traces across map','Oil barrel stacks grow into a trade share','Gas cargo moves from Qatar to world markets','Dated headlines slide across a changing news graphic','Cargo delivery slows as delay indicators accumulate','Alternate land routes illuminate with limited capacity','Connections spread across globe and energy demand icons'][i],amb:{kind:i===1?'water':'air',gain:.045}}));
+const SCENES=NS_DRAWS.map((draw,i)=>({from:CUES[i],to:CUES[i+1],draw(g,k,t,S){g.save();draw(g,k,t,S);g.restore();nsCaption(g,t,S);},action:['Perspective tanker advances through water','Atlas reveals geography and changes scale','Countable oil units assemble into trade share mosaic','LNG tanker crosses depth layers','Dated news cards reveal','Deliveries move toward delays and cost buckets assemble','Alternate routes illuminate with limited capacity','Local shape morphs into connected world'][i],...(i===3?{in:{type:'wipe',dur:.28,dir:1}}:i===7?{in:{type:'dissolve',dur:.32}}:{}),amb:{kind:i===0||i===3?'water':'air',gain:.045}}));
 const SFX=CUES.slice(0,-1).flatMap((a,i)=>[.12,.48,.78].map((q,j)=>({at:a+q*(CUES[i+1]-a),voice:(i===0||i===4||i===7?['whoosh','tick','hit']:['tick','foley','hit'])[j],kind:'tap',dur:j===0?.4:.15,gain:[.10,.09,.15][j],wet:.10})));
 const ROOM={secs:.8,decay:3,tone:4800};
-const ARRANGEMENT=[{section:'sound design',from:0,to:DURATION,parts:[]}];
-function score(ctx,out) {
- // No music in provisional review.
+const ARRANGEMENT=[
+ {section:'opening',from:0,to:CUES[2],parts:['atmosphere','pulse']},
+ {section:'scale',from:CUES[2],to:CUES[4],parts:['atmosphere','pulse','detail']},
+ {section:'tension',from:CUES[4],to:CUES[7],parts:['atmosphere','pulse']},
+ {section:'resolution',from:CUES[7],to:DURATION,parts:['atmosphere','detail']}
+];
+function score(ctx,out){
+ // Original continuous CineCode synthesis, sparse under dialogue; no external song.
+ const progression=['Dm','Bb','F','Csus2'];
+ for(let b=0;bar(b)<DURATION-.9;b++){
+  const at=bar(b),len=Math.min(2.5,DURATION-at);if(len<.85)continue;
+  pad(ctx,out,at,len,chord(progression[Math.floor(b/2)%4],3,{open:true}),.014);
+ }
+ for(const at of beats('pulse',60/BPM*2))if(at<DURATION-1.4)pluck(ctx,out,at,hz('D3'),.020);
+ for(const at of beats('detail',60/BPM*4))if(at<DURATION-1.4)pluck(ctx,out,at,hz('A4'),.012);
 }
 const N={sea:'#093f51',deep:'#092a38',land:'#d7b477',land2:'#c98749',light:'#fff1d5',amber:'#ffb33d',teal:'#21c3ac',red:'#ef6556'};
 function tx(g,s,x,y,z=42,c=N.light,a='center'){g.font='700 '+z+'px sans-serif';g.textAlign=a;g.textBaseline='middle';g.fillStyle=c;g.fillText(s,x,y,920);}
@@ -26,12 +38,24 @@ function setup(g,S,k,no,tag,heading,sub,variant=0){
 }
 function vessel(g,x,y,angle,scale=1){g.save();g.translate(x,y);g.rotate(angle);g.scale(scale,scale);nsPoly(g,[[-80,-25],[55,-25],[89,0],[55,25],[-80,25],[-94,0]],N.light);box(g,-65,-18,95,36,N.land2);for(let i=0;i<4;i++)box(g,-58+i*23,-12,16,24,N.amber);box(g,33,-19,22,38,N.teal);g.restore();}
 function hook(g,k,t,S){
- setup(g,S,k,0,'01 / THE CHOKEPOINT','ONE NARROW PASSAGE','Global energy moves through it.');
- // Large high-contrast top-down passage, tankers move from frame one.
- nsPoly(g,[[0,420],[1080,420],[1080,730],[790,800],[600,660],[370,840],[0,780]],N.land);
- nsPoly(g,[[0,1160],[350,1030],[555,1190],[780,980],[1080,1080],[1080,1500],[0,1500]],N.land2);
- for(let i=0;i<3;i++){let x=-150+1320*((k*.85+i*.32+.10)%1);let y=940+65*Math.sin(x*.005);line(g,[[x-150,y],[x-55,y]],N.teal,8);vessel(g,x,y,.12,1.25);}
- tx(g,'STRAIT OF HORMUZ',540,1420,44,N.deep);
+ // Native VIEW perspective dolly, tanker's forward travel remains independent of camera motion.
+ const u=EASE.inOut(k),v=VIEW.of({x:3.4-1.2*u,y:3.8-.8*u,z:8.8-2*u,tx:0,ty:0,tz:-1.2,fov:54},S);
+ const sky=g.createLinearGradient(0,0,0,S.H);sky.addColorStop(0,'#132b3b');sky.addColorStop(.48,'#377482');sky.addColorStop(1,'#092c3a');g.fillStyle=sky;g.fillRect(0,0,S.W,S.H);
+ v.poly(g,[[-12,0,6],[12,0,6],[12,0,-26],[-12,0,-26]],'#15576a');
+ for(let j=0;j<24;j++){let z=5-j*1.3;let d=.12*Math.sin(t*2+j);v.line(g,[[-6,d,z],[6,d,z]],'rgba(142,215,214,.26)',Math.max(1,S.u*.002));}
+ for(let side of [-1,1]){const x=side*3.5;v.poly(g,[[x,0,6],[x+side*8,0,6],[x+side*8,0,-25],[x,0,-25]],'#bf9863');v.poly(g,[[x,0,6],[x,0,-25],[x+side*.65,.6,-25],[x+side*.65,.6,6]],'#785d43');}
+ const z=1.5-4*k;
+ v.poly(g,[[-.68,0,z+1.6],[.68,0,z+1.6],[.68,0,z-1.4],[0,0,z-2.25],[-.68,0,z-1.4]],'#bd5d41');
+ v.poly(g,[[-.68,.52,z+1.6],[-.68,0,z+1.6],[-.68,0,z-1.4],[0,0,z-2.25],[0,.52,z-2.25],[-.68,.52,z-1.4]],'#743c32');
+ v.poly(g,[[-.68,.52,z+1.6],[.68,.52,z+1.6],[.68,.52,z-1.4],[0,.52,z-2.25],[-.68,.52,z-1.4]],'#d9c5a0');
+ for(let i=0;i<3;i++){let a=z-.95+i*.65;v.poly(g,[[-.46,.58,a],[.46,.58,a],[.46,.58,a+.48],[-.46,.58,a+.48]],'#b17643');}
+ v.poly(g,[[-.42,.58,z+.95],[.42,.58,z+.95],[.42,1.2,z+.95],[-.42,1.2,z+.95]],'#f7edd8');
+ v.poly(g,[[-.42,1.2,z+.95],[.42,1.2,z+.95],[.42,1.2,z+1.48],[-.42,1.2,z+1.48]],'#fff4df');
+ v.line(g,[[0,1.2,z+1.2],[0,1.7,z+1.2]],'#efe1bc',S.u*.004);
+ for(let i=0;i<4;i++){let w=.7+i*.25;v.line(g,[[-w,0,z+2+i*.55],[0,0,z+1.65+i*.55],[w,0,z+2+i*.55]],'rgba(207,246,241,.65)',S.u*.005);}
+ g.save();g.translate(S.W/2,S.H/2);g.scale(S.u,S.u);
+ text(g,S,'ONE NARROW PASSAGE',0,-.66,.075,'#fff1d5',1,null,{reveal:MOTION.at(t,0,.65),by:'word'});
+ text(g,S,'STRAIT OF HORMUZ',0,.50,.047,'#ffb33d',1,null,{reveal:MOTION.at(t,.2,.8),by:'word'});g.restore();
 }
 function map(g,k,t,S){
  // A different editorial register from the dark tanker close-up: light atlas and broad geography.
@@ -65,23 +89,35 @@ function map(g,k,t,S){
  box(g,75,1740,930,5,'#c8bda8');box(g,75,1740,930*(1+k)/8,5,'#176879');
 }
 function oil(g,k,t,S){
- setup(g,S,k,2,'03 / 2025 BASELINE','CRUDE OIL TRADE','Historical figures, not live traffic');
- if(k<.57){
- let u=k/.57;tx(g,'≈ '+(15*u).toFixed(1)+' MILLION',540,555,88,N.amber);
- for(let i=0;i<15;i++){let a=Math.max(0,Math.min(1,u*15-i));let x=120+(i%5)*185,y=720+Math.floor(i/5)*170+170*(1-a);g.globalAlpha=a;box(g,x,y,130,132,N.land2);g.beginPath();g.ellipse(x+65,y,65,17,0,0,Math.PI*2);g.fillStyle=N.amber;g.fill();line(g,[[x,y+40],[x+130,y+40]],N.deep,6);line(g,[[x,y+95],[x+130,y+95]],N.deep,6);}g.globalAlpha=1;tx(g,'BARRELS PER DAY',540,1370,44);
+ // Data physicalization: 15 countable oil units; then the exact 34 of 100 trade-share mosaic.
+ g.scale(S.W/1080,S.H/1920);box(g,0,0,1080,1920,'#e8dfca');
+ tx(g,'2025 / HISTORICAL BASELINE',540,155,32,N.deep);
+ if(k<.54){
+  const u=k/.54;tx(g,'15 MILLION',540,320,120,N.deep);tx(g,'BARRELS PER DAY',540,440,44,N.deep);
+  const f=u*17;
+  for(let i=0;i<15;i++){let q=EASE.out(clamp(f-i)),x=130+(i%5)*180,y=690+Math.floor(i/5)*235+100*(1-q);if(q<=0)continue;
+   g.globalAlpha=q;g.fillStyle='rgba(52,38,25,.18)';g.beginPath();g.ellipse(x+70,y+159,78,21,0,0,Math.PI*2);g.fill();
+   let grad=g.createLinearGradient(x,0,x+140,0);grad.addColorStop(0,'#805438');grad.addColorStop(.45,'#ce9a5f');grad.addColorStop(1,'#8c5e3d');g.fillStyle=grad;g.fillRect(x,y,140,136);
+   g.beginPath();g.ellipse(x+70,y,70,22,0,0,Math.PI*2);g.fillStyle='#e2b67d';g.fill();g.strokeStyle='#674733';g.lineWidth=3;g.stroke();
+   for(let j=1;j<=2;j++)line(g,[[x,y+j*43],[x+140,y+j*43]],'#805438',6);g.globalAlpha=1;
+  }
+  tx(g,'ONE BARREL ICON = 1 MILLION',540,1435,32,N.deep);
  }else{
- let u=(k-.57)/.43;let q=Math.min(1,u/.78);
- g.beginPath();g.arc(540,935,300,0,Math.PI*2);g.strokeStyle='#456773';g.lineWidth=115;g.stroke();
- g.beginPath();g.arc(540,935,300,-Math.PI/2,-Math.PI/2+Math.PI*2*.34*q);g.strokeStyle=N.teal;g.lineWidth=115;g.stroke();
- tx(g,Math.round(34*q)+'%',540,935,128,N.light);tx(g,'OF GLOBAL CRUDE TRADE',540,1390,43,N.amber);
+  const u=(k-.54)/.46;tx(g,'34%',540,350,160,N.deep);tx(g,'OF GLOBAL CRUDE OIL TRADE',540,465,41,N.deep);
+  for(let i=0;i<100;i++){let x=116+(i%10)*86,y=590+Math.floor(i/10)*76;const lit=i<34&&i<Math.ceil(u*45);box(g,x,y,69,59,lit?'#137d78':'#b6ad99');}
+  box(g,113,1390,850,10,'#b6ad99');box(g,113,1390,850*.34*EASE.out(u),'#137d78');
+  tx(g,'2025 BASELINE',540,1460,33,N.deep);
  }
+ tx(g,'Source: IEA',540,1550,28,N.deep);
 }
 function gas(g,k,t,S){
- setup(g,S,k,3,'04 / NATURAL GAS','LNG DEPENDS ON IT','Qatar is a major exporter',1);
- const x=180+690*k;box(g,80,600,200,320,N.land2);for(let i=0;i<3;i++){nsCircle(g,128+i*52,595,25,N.light);box(g,108+i*52,600,40,200,N.light);}
- tx(g,'QATAR',180,1000,43,N.light);line(g,[[260,880],[950,880]],N.teal,8);
- vessel(g,x,880,0,1.3);for(let i=0;i<3;i++)nsCircle(g,x-35+i*38,845,18,N.teal);
- for(let i=0;i<5;i++){let yy=1140+i*55;line(g,[[120,yy],[120+Math.max(0,k-i*.08)*850,yy]],i%2?N.amber:N.teal,10);}
+ // Native 2.5D depth planes: an LNG ship passes the viewer, foreground waves move faster.
+ const cam=CAM.base();CAM.dolly(cam,EASE.inOut(k),1.25,.94);CAM.truck(cam,EASE.inOut(k),-.14,.12);
+ g.fillStyle='#153846';g.fillRect(0,0,S.W,S.H);
+ plane(g,S,cam,.85,(p)=>{p.fillStyle='#315762';p.fillRect(-2,-2,4,4);for(let i=0;i<6;i++){let x=-1+i*.4; p.fillStyle='#b09a75';p.fillRect(x,-.25,.16,.36);p.beginPath();p.ellipse(x+.08,-.25,.08,.035,0,0,Math.PI*2);p.fill();}});
+ plane(g,S,cam,0,(p)=>{p.save();p.translate(-.42+.84*k,.12);p.scale(.0056,.0056);nsPoly(p,[[-95,-20],[65,-20],[110,-8],[75,35],[-85,35]],'#e9d8b0');box(p,-78,3,152,26,'#8f4937');for(let i=0;i<3;i++){p.beginPath();p.arc(-51+i*43,-20,19,Math.PI,0);p.fillStyle='#d4e6e0';p.fill();}box(p,58,-56,29,39,'#f1e6cb');box(p,65,-62,6,11,'#efac51');p.restore();});
+ plane(g,S,cam,-.26,(p)=>{for(let i=0;i<8;i++){let x=-1.2+((k*1.8+i*.34)%2.6);p.beginPath();p.moveTo(x,.30+i*.047);p.quadraticCurveTo(x+.12,.27+i*.047,x+.25,.30+i*.047);p.strokeStyle='rgba(130,212,212,.40)';p.lineWidth=.006;p.stroke();}});
+ g.save();g.translate(S.W/2,S.H/2);g.scale(S.u,S.u);text(g,S,'LIQUEFIED NATURAL GAS',0,-.67,.061,N.light,1,null,{reveal:MOTION.at(k,0,.23),by:'word'});text(g,S,'QATAR',0,.50,.078,N.amber);text(g,S,'A MAJOR EXPORTER',0,.60,.040,N.light);g.restore();
 }
 function news(g,k,t,S){
  setup(g,S,k,4,'05 / 8 DECEMBER 2026','SHIPPING UNDER STRAIN','Reported developments, not live footage');
@@ -89,14 +125,22 @@ function news(g,k,t,S){
  const q=Math.max(0,Math.min(1,(k-.25)*1.65));const x=1080-1000*q;box(g,x,1000,920,350,N.land2);tx(g,'DECEMBER 8',x+45,1060,43,N.deep,'left');tx(g,'QATARI LNG TANKER',x+45,1160,46,N.deep,'left');tx(g,'Fresh incident reported',x+45,1250,38,N.deep,'left');box(g,80,1430,920*q,8,N.red);
 }
 function shipping(g,k,t,S){
- setup(g,S,k,5,'06 / SUPPLY CHAIN','DELAYS CAN SPREAD','Risk changes the cost of delivery',1);
- if(k<.48){
- let u=k/.48;tx(g,'SHIPPING DELAYS',540,525,50);
- for(let j=0;j<3;j++){let y=690+j*220;box(g,80,y-70,920,140,N.deep);let f=(u*.72+j*.24)%1;vessel(g,160+680*f,y,0,1.45);line(g,[[100,y+93],[100+880*f,y+93]],N.teal,14);}
+ // Contrast a moving delivery chain with a physical cost comparison.
+ g.scale(S.W/1080,S.H/1920);box(g,0,0,1080,1920,'#172e35');
+ tx(g,'WHEN PASSAGE BECOMES RISKY',540,235,54,N.light);
+ if(k<.49){let u=k/.49;
+  for(let j=0;j<3;j++){let y=625+j*255;line(g,[[100,y],[980,y]],'#52727a',10);for(let n=0;n<7;n++){let x=140+n*120;nsCircle(g,x,y,10,'#66878a');}
+   let f=EASE.out(clamp(u*(1-j*.23)));vessel(g,170+610*f,y,0,1.35);
+   box(g,820,y-73,150,146,'#9b523e');for(let n=0;n<4;n++)line(g,[[836+n*29,y-52],[836+n*29,y+52]],'#e9bb87',6);
+  }
+  tx(g,'DELAYS CAN SPREAD',540,1465,52,N.amber);
  }else{
- let u=(k-.48)/.52;tx(g,'INSURANCE + TRANSPORT',540,525,48);
- for(let i=0;i<4;i++){let x=120+i*220,h=(130+i*70)*(0.25+.75*u)+110*u;box(g,x,1260-h,165,h,i%2?N.amber:N.red);}
- line(g,[[150,1190],[360,1080-150*u],[580,920-200*u],[830,790-190*u]],N.light,12);tx(g,'COSTS CAN RISE',540,1400,48,N.light);
+  let u=(k-.49)/.51;
+  // Abstract two cost buckets; no fabricated numerical estimate.
+  for(let i=0;i<2;i++){let x=135+i*480;tx(g,i?'TRANSPORT':'INSURANCE',x+160,550,46,N.light);
+   for(let j=0;j<5;j++){let a=EASE.out(clamp(u*6-j)),y=1285-j*119;g.globalAlpha=a;box(g,x,y,320,100,i?'#b87a48':'#167d78');line(g,[[x+18,y+15],[x+302,y+15]],'#f4dfb7',4);g.globalAlpha=1;}
+  }
+  tx(g,'COSTS CAN RISE',540,1460,57,N.amber);tx(g,'ILLUSTRATIVE',540,1540,30,N.light);
  }
 }
 function pipes(g,k,t,S){
@@ -113,38 +157,30 @@ function pipes(g,k,t,S){
  }
 }
 function world(g,k,t,S){
- // Distinct final composition: bright editorial globe, followed by a moving conclusion card.
+ // Native shape morph, final graphic match: a local point becomes a world-wide connection.
  const end=NS_SPEECH[NS_SPEECH.length-1].end;
- g.scale(S.W/1080,S.H/1920);box(g,0,0,1080,1920,'#f1e6cb');
- tx(g,'08 / GLOBAL IMPACT',70,150,34,N.deep,'left');
+ g.scale(S.W/1080,S.H/1920);box(g,0,0,1080,1920,'#e9dfca');
+ tx(g,'GLOBAL IMPACT',540,185,42,N.deep);
  if(t<end){
-   tx(g,'A GLOBAL CONNECTION',70,263,62,N.deep,'left');
-   tx(g,'Supply, demand and uncertainty',70,360,37,N.deep,'left');
-   const cx=540,cy=970,r=365;
-   nsCircle(g,cx,cy,r,'#176879');
-   g.save();g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.clip();
-   for(let i=0;i<4;i++){g.beginPath();g.ellipse(cx,cy,60+i*94,r,0,0,Math.PI*2);g.strokeStyle='#73b8b8';g.lineWidth=5;g.stroke();}
-   for(let i=0;i<5;i++){let yy=700+i*135;line(g,[[140,yy],[940,yy]],'#73b8b8',5);}
-   // Abstract links expand at different rates; no claims about individual trade routes.
-   for(let i=0;i<6;i++){let a=i*Math.PI/3-.65,e=Math.max(0,Math.min(1,k*2.5-i*.14));if(e<=0)continue;let x=cx+Math.cos(a)*310*e,y=cy+Math.sin(a)*310*e;line(g,[[cx,cy],[x,y]],N.light,14);nsCircle(g,x,y,24,N.amber);let f=(k*2.3+i*.17)%1;nsCircle(g,cx+(x-cx)*f,cy+(y-cy)*f,28,N.amber);}
-   nsCircle(g,cx,cy,52,N.red);g.restore();
-   tx(g,'LOCAL PASSAGE',540,1420,48,N.deep);
+  tx(g,'A LOCAL PASSAGE',540,345,66,N.deep);
+  const u=EASE.inOut(clamp(k*1.55)),a=poly.rect(410,785,260,280),b=poly.circle(540,975,355);
+  fillShape(g,morphShape(a,b,u),'#176879');
+  for(let i=0;i<6;i++){let angle=i*Math.PI/3-.6,rr=80+245*u,f=(k*1.5+i*.15)%1;
+   let p=MOTION.arc(f,540,975,540+Math.cos(angle)*rr,975+Math.sin(angle)*rr,.17);
+   line(g,[[540,975],[540+Math.cos(angle)*rr,975+Math.sin(angle)*rr]],N.light,12);nsCircle(g,p[0],p[1],23,N.amber);}
+  nsCircle(g,540,975,52,N.red);tx(g,'GLOBAL CONNECTIONS',540,1460,50,N.deep);
  }else{
-   const u=Math.max(0,Math.min(1,(t-end)/(60-end)));
-   tx(g,'LOCAL PASSAGE',540,465,68,N.deep);
-   tx(g,'GLOBAL CONSEQUENCES',540,1400,65,N.deep);
-   // Keep the conclusion readable for the whole closing hold. The causal arrows complete their journey.
-   nsCircle(g,540,940,300,'#176879');
-   nsCircle(g,540,940,100,N.amber);
-   for(let i=0;i<6;i++){let a=i*Math.PI/3-.5,rr=120+170*u;let x=540+Math.cos(a)*rr,y=940+Math.sin(a)*rr;line(g,[[540+Math.cos(a)*110,940+Math.sin(a)*110],[x,y]],N.light,20);nsCircle(g,x,y,24,N.light);}
-   box(g,125,1515,830,100,N.deep);tx(g,'THE WORLD WATCHES HORMUZ',540,1565,42,N.light);
+  const u=clamp((t-end)/(60-end));tx(g,'LOCAL PASSAGE',540,470,65,N.deep);tx(g,'GLOBAL CONSEQUENCES',540,1430,62,N.deep);
+  nsCircle(g,540,960,305,'#176879');nsCircle(g,540,960,100,N.amber);
+  for(let i=0;i<6;i++){let a=i*Math.PI/3-.5,rr=118+174*EASE.inOut(u),x=540+Math.cos(a)*rr,y=960+Math.sin(a)*rr;line(g,[[540+Math.cos(a)*105,960+Math.sin(a)*105],[x,y]],N.light,18);nsCircle(g,x,y,25,N.light);}
+  lightSweep(g,235,655,610,610,u,{strength:.12,angle:30,clip:p=>p.arc(540,960,305,0,Math.PI*2)});
  }
- box(g,75,1740,930,5,'#c8bda8');box(g,75,1740,930*(7+k)/8,5,'#176879');
 }
 function nsCaption(g,t,S){
+ // Line timing is measured from WAVs. No invented word alignment. Native font/wrap helpers.
  const c=NS_SPEECH.find(x=>t>=x.start&&t<x.end);if(!c)return;
  g.save();g.setTransform(S.W/1080,0,0,S.H/1920,0,0);
- g.font='700 43px sans-serif';const rows=[];let row='';
- for(const word of c.text.split(' ')){let next=row?row+' '+word:word;if(g.measureText(next).width>820&&row){rows.push(row);row=word;}else row=next;}if(row)rows.push(row);
- const h=rows.length*54+34;box(g,65,1500,910,h,'rgba(9,24,30,.96)');rows.forEach((r,i)=>tx(g,r,520,1527+i*54,43,N.light));g.restore();
+ setType(g,TYPE,'text',43,{weight:600,short:1080});const rows=wrap(g,c.text,820,true);
+ const h=rows.length*54+34;box(g,65,1590,950,h,'rgba(9,24,30,.97)');g.fillStyle=N.light;g.textAlign='center';g.textBaseline='middle';
+ rows.forEach((r,i)=>g.fillText(r,540,1617+i*54));g.restore();
 }

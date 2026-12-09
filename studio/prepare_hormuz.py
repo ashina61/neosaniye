@@ -80,9 +80,7 @@ def main():
         if section.count(marker)!=1: raise RuntimeError(marker)
         section=section.replace(marker,json.dumps(value),1)
     src=src[:src.index("const CUES =")]+section+"\n"+src[src.index("// ============================== HELPERS (picture)"):]
-    marker="ctx.save(); sc.draw(ctx, clamp((t - sc.from) / (sc.to - sc.from)), t, S); ctx.restore();"
-    if src.count(marker)!=1: raise RuntimeError("drawScene marker changed")
-    src=src.replace(marker,marker+" nsCaption(ctx,t,S);",1)
+    # All picture and caption composition stays in the film section; no engine function patch.
     html.write_text(src,encoding="utf-8")
     (FILM/"audio/mix.json").write_text(json.dumps({"duration":60,"out":"audio/mix.wav","layers":layers},indent=2),encoding="utf-8")
     (FILM/"audio/narration-timing.json").write_text(json.dumps({"voice":VOICE,"approval":"provisional","tempo":speed,"bounds":bounds,"cues":cues,"max_interline_gap_s":gap,"speech_s":round(sum(c["dur"] for c in cues),3),"closing_hold_s":round(60-last,3)},indent=2),encoding="utf-8")

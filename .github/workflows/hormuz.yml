@@ -52,7 +52,7 @@ jobs:
       - name: Native scene stills
         working-directory: productions/hormuz
         run: |
-          AT=$(python3 -c 'import json; b=json.load(open("audio/narration-timing.json"))["bounds"]; print(",".join(str(round((a+c)/2,2)) for a,c in zip(b,b[1:])))')
+          AT=$(python3 -c 'import json; b=json.load(open("audio/narration-timing.json"))["bounds"]; print(",".join(str(round(a+(c-a)*q,2)) for a,c in zip(b,b[1:]) for q in (.2,.5,.8)))')
           python3 tools/make.py stills --at "$AT"
       - name: Native CineCode draft and QC
         working-directory: productions/hormuz
@@ -74,7 +74,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hormuz-english-draft-v3
+          name: hormuz-english-draft-v4
           path: |
             productions/hormuz/*-draft.mp4
             productions/hormuz/renders/draft-v*.mp4
