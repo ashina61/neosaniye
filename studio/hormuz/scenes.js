@@ -89,7 +89,7 @@ function pipes(g,k,t,S){
  let u=(k-.60)/.40;tx(g,'BYPASS CAPACITY',540,530,50);
  box(g,100,670,880,160,N.deep);box(g,100,670,880*(.9-.25*u),160,N.amber);tx(g,'STRAIT FLOW',540,750,48,N.deep);
  box(g,100,930,880,160,N.deep);box(g,100,930,880*(.35-.18*u),160,N.teal);tx(g,'ALTERNATIVES',540,1010,44,N.light);
- tx(g,'ILLUSTRATIVE — NOT TO SCALE',540,1240,31,N.light);tx(g,'NOT A FULL REPLACEMENT',540,1400,43,N.amber);
+ tx(g,'ILLUSTRATIVE: NOT TO SCALE',540,1240,31,N.light);tx(g,'NOT A FULL REPLACEMENT',540,1400,43,N.amber);
  }
 }
 function world(g,k,t,S){
