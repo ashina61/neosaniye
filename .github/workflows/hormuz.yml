@@ -74,7 +74,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hormuz-english-draft-v6
+          name: hormuz-english-draft-v7
           path: |
             productions/hormuz/*-draft.mp4
             productions/hormuz/renders/draft-v*.mp4
