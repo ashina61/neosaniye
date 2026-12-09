@@ -44,7 +44,8 @@ function hook(g,k,t,S){
  v.poly(g,[[-12,0,6],[12,0,6],[12,0,-26],[-12,0,-26]],'#15576a');
  for(let j=0;j<24;j++){let z=5-j*1.3;let d=.12*Math.sin(t*2+j);v.line(g,[[-6,d,z],[6,d,z]],'rgba(142,215,214,.26)',Math.max(1,S.u*.002));}
  for(let side of [-1,1]){const x=side*3.5;v.poly(g,[[x,0,6],[x+side*8,0,6],[x+side*8,0,-25],[x,0,-25]],'#bf9863');v.poly(g,[[x,0,6],[x,0,-25],[x+side*.65,.6,-25],[x+side*.65,.6,6]],'#785d43');}
- const z=2.0-3.2*k, dx=-2.1+4.2*k;
+ const travel=1-Math.pow(1-k,2.2);
+ const z=2.0-3.2*travel, dx=-2.1+4.2*travel;
  const shipPoly=(p,c)=>v.poly(g,p.map(([x,y,z])=>[dx+x*1.65,y*1.65,z]),c);
  const shipLine=(p,c,w)=>v.line(g,p.map(([x,y,z])=>[dx+x*1.65,y*1.65,z]),c,w);
  shipPoly([[-.68,0,z+1.6],[.68,0,z+1.6],[.68,0,z-1.4],[0,0,z-2.25],[-.68,0,z-1.4]],'#bd5d41');
@@ -54,7 +55,7 @@ function hook(g,k,t,S){
  shipPoly([[-.42,.58,z+.95],[.42,.58,z+.95],[.42,1.2,z+.95],[-.42,1.2,z+.95]],'#f7edd8');
  shipPoly([[-.42,1.2,z+.95],[.42,1.2,z+.95],[.42,1.2,z+1.48],[-.42,1.2,z+1.48]],'#fff4df');
  shipLine([[0,1.2,z+1.2],[0,1.7,z+1.2]],'#efe1bc',S.u*.004);
- for(let i=0;i<4;i++){let w=.7+i*.25;shipLine([[-w,0,z+2+i*.55],[0,0,z+1.65+i*.55],[w,0,z+2+i*.55]],'rgba(207,246,241,.65)',S.u*.005);}
+ for(let i=0;i<4;i++){let phase=(t*.85+i*.25)%1,w=.7+phase*.85,tail=phase*2.2;shipLine([[-w,0,z+2+tail],[0,0,z+1.65+tail],[w,0,z+2+tail]],`rgba(207,246,241,${.85*(1-phase)})`,S.u*.008);}
  g.save();g.translate(S.W/2,S.H/2);g.scale(S.u,S.u);
  text(g,S,'ONE NARROW PASSAGE',0,-.66,.075,'#fff1d5',1,null,{reveal:MOTION.at(t,0,.65),by:'word'});
  text(g,S,'STRAIT OF HORMUZ',0,.50,.047,'#ffb33d',1,null,{reveal:MOTION.at(t,.2,.8),by:'word'});g.restore();
