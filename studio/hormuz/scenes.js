@@ -34,15 +34,35 @@ function hook(g,k,t,S){
  tx(g,'STRAIT OF HORMUZ',540,1420,44,N.deep);
 }
 function map(g,k,t,S){
- setup(g,S,k,1,'02 / GEOGRAPHY','WHERE IT IS','Schematic map, not to scale',1);
- nsPoly(g,[[0,450],[1080,450],[1080,740],[840,790],[680,740],[550,820],[390,710],[150,650],[0,670]],N.land);
- nsPoly(g,[[0,800],[220,865],[380,1100],[620,1140],[730,880],[820,1040],[1080,1230],[1080,1460],[0,1460]],N.land2);
- tx(g,'IRAN',590,590,64,N.deep);tx(g,'OMAN',820,1260,55,N.deep);tx(g,'PERSIAN GULF',265,920,32);tx(g,'GULF OF OMAN',770,1110,32);
- const pts=[[170,820],[370,940],[550,910],[710,850],[920,965]];
- line(g,pts,'#134b53',30);
- for(let n=0;n<3;n++){let f=((k*.96+n*.31)%1)*3.999,i=Math.floor(f),u=f-i,p=pts[i],q=pts[i+1];let x=p[0]+(q[0]-p[0])*u,y=p[1]+(q[1]-p[1])*u;line(g,[[x-130,y],[x,y]],N.teal,12);vessel(g,x,y,Math.atan2(q[1]-p[1],q[0]-p[0]),1.02);}
- const r=40+70*((k*2)%1);g.beginPath();g.arc(710,850,r,0,Math.PI*2);g.strokeStyle=N.amber;g.lineWidth=8;g.stroke();
- box(g,588,744,224,66,N.deep);tx(g,'HORMUZ',700,777,39,'#fff1d5');
+ // A different editorial register from the dark tanker close-up: light atlas and broad geography.
+ g.scale(S.W/1080,S.H/1920);box(g,0,0,1080,1920,'#f1e6cb');
+ tx(g,'02 / GEOGRAPHY',70,150,34,N.deep,'left');tx(g,'WHERE IT IS',70,263,76,N.deep,'left');
+ tx(g,'Schematic, not to scale',70,360,34,N.deep,'left');
+ if(k<.52){
+   const u=k/.52;
+   // Overview: Persian Gulf opens eastward into the Gulf of Oman.
+   g.save();g.beginPath();g.rect(75,455,930,1000);g.clip();box(g,75,455,930,1000,'#176879');
+   g.translate(0,75*(1-u));g.scale(1,1);
+   nsPoly(g,[[75,455],[1005,455],[1005,745],[840,790],[775,750],[700,825],[580,735],[445,715],[300,635],[75,635]],'#e8c18a');
+   nsPoly(g,[[75,780],[200,805],[340,965],[410,1090],[580,1100],[710,940],[770,890],[825,1040],[1005,1190],[1005,1510],[75,1510]],'#c98c55');
+   tx(g,'IRAN',560,565,66,N.deep);tx(g,'OMAN',820,1260,58,N.deep);
+   box(g,100,840,380,70,N.deep);tx(g,'PERSIAN GULF',290,875,38,N.light);
+   box(g,660,1100,325,64,N.deep);tx(g,'GULF OF OMAN',822,1132,32,N.light);
+   let x=240+520*u,y=915-90*u;line(g,[[x-120,y],[x,y]],'#fff1d5',18);nsPoly(g,[[x,y],[x-40,y-27],[x-40,y+27]],N.light);
+   g.restore();
+ }else{
+   const u=(k-.52)/.48;
+   // Close-up uses a perpendicular diagram rather than recycling the opening composition.
+   box(g,75,455,930,1000,'#176879');
+   nsPoly(g,[[75,455],[465,455],[470,730],[395,870],[460,1080],[365,1455],[75,1455]],'#e8c18a');
+   nsPoly(g,[[745,455],[1005,455],[1005,1455],[695,1455],[645,1160],[735,980],[640,800]],'#c98c55');
+   // A moving widening field of flow arrows shows connectivity, not a navigational track.
+   for(let i=0;i<3;i++){let y=600+680*((u*.88+i*.28)%1);let x=555+35*Math.sin(y*.008);line(g,[[x,y-100],[x,y]],N.light,20);nsPoly(g,[[x,y+40],[x-38,y-5],[x+38,y-5]],N.light);}
+   box(g,105,720,250,70,N.deep);tx(g,'IRAN',230,755,47,N.light);
+   box(g,740,1110,235,70,N.deep);tx(g,'OMAN',857,1145,45,N.light);
+   box(g,325,930,430,90,N.deep);tx(g,'HORMUZ',540,975,56,N.light);
+ }
+ box(g,75,1740,930,5,'#c8bda8');box(g,75,1740,930*(1+k)/8,5,'#176879');
 }
 function oil(g,k,t,S){
  setup(g,S,k,2,'03 / 2025 BASELINE','CRUDE OIL TRADE','Historical figures, not live traffic');
@@ -93,16 +113,33 @@ function pipes(g,k,t,S){
  }
 }
 function world(g,k,t,S){
- setup(g,S,k,7,'08 / GLOBAL IMPACT','WHY IT MATTERS','Supply, demand and uncertainty',1);
- const hold=t>=NS_SPEECH[NS_SPEECH.length-1].end;
- const u=hold?1:Math.min(1,k*1.4);
- nsCircle(g,540,950,350,N.deep);g.save();g.beginPath();g.arc(540,950,350,0,Math.PI*2);g.clip();
- for(let i=0;i<5;i++){g.beginPath();g.ellipse(540,950,45+i*73,350,0,0,Math.PI*2);g.strokeStyle='#4f8790';g.lineWidth=4;g.stroke();}
- for(let i=0;i<4;i++){let yy=735+i*135;line(g,[[180,yy],[900,yy]],'#4f8790',4);}
- for(let i=0;i<8;i++){let a=i*Math.PI/4-.6,e=Math.max(0,Math.min(1,u*1.9-i*.12));if(e<=0)continue;let x=540+Math.cos(a)*310*e,y=950+Math.sin(a)*310*e;line(g,[[540,950],[x,y]],N.teal,14);nsCircle(g,x,y,21,N.amber);if(!hold){let f=(k*2+i*.15)%1;nsCircle(g,540+(x-540)*f,950+(y-950)*f,22,N.light);}}
- nsCircle(g,540,950,50,N.red);g.restore();
- tx(g,'A LOCAL PASSAGE',540,1390,43,N.amber);tx(g,'A GLOBAL CONSEQUENCE',540,1460,48,N.light);
- if(hold){box(g,70,1540,940,100,N.deep);tx(g,'THE WORLD WATCHES HORMUZ',540,1590,42,N.light);}
+ // Distinct final composition: bright editorial globe, followed by a moving conclusion card.
+ const end=NS_SPEECH[NS_SPEECH.length-1].end;
+ g.scale(S.W/1080,S.H/1920);box(g,0,0,1080,1920,'#f1e6cb');
+ tx(g,'08 / GLOBAL IMPACT',70,150,34,N.deep,'left');
+ if(t<end){
+   tx(g,'A GLOBAL CONNECTION',70,263,62,N.deep,'left');
+   tx(g,'Supply, demand and uncertainty',70,360,37,N.deep,'left');
+   const cx=540,cy=970,r=365;
+   nsCircle(g,cx,cy,r,'#176879');
+   g.save();g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.clip();
+   for(let i=0;i<4;i++){g.beginPath();g.ellipse(cx,cy,60+i*94,r,0,0,Math.PI*2);g.strokeStyle='#73b8b8';g.lineWidth=5;g.stroke();}
+   for(let i=0;i<5;i++){let yy=700+i*135;line(g,[[140,yy],[940,yy]],'#73b8b8',5);}
+   // Abstract links expand at different rates; no claims about individual trade routes.
+   for(let i=0;i<6;i++){let a=i*Math.PI/3-.65,e=Math.max(0,Math.min(1,k*2.5-i*.14));if(e<=0)continue;let x=cx+Math.cos(a)*310*e,y=cy+Math.sin(a)*310*e;line(g,[[cx,cy],[x,y]],N.light,14);nsCircle(g,x,y,24,N.amber);let f=(k*2.3+i*.17)%1;nsCircle(g,cx+(x-cx)*f,cy+(y-cy)*f,28,N.amber);}
+   nsCircle(g,cx,cy,52,N.red);g.restore();
+   tx(g,'LOCAL PASSAGE',540,1420,48,N.deep);
+ }else{
+   const u=Math.max(0,Math.min(1,(t-end)/(60-end)));
+   tx(g,'LOCAL PASSAGE',540,465,68,N.deep);
+   tx(g,'GLOBAL CONSEQUENCES',540,1400,65,N.deep);
+   // Keep the conclusion readable for the whole closing hold. The causal arrows complete their journey.
+   nsCircle(g,540,940,300,'#176879');
+   nsCircle(g,540,940,100,N.amber);
+   for(let i=0;i<6;i++){let a=i*Math.PI/3-.5,rr=120+170*u;let x=540+Math.cos(a)*rr,y=940+Math.sin(a)*rr;line(g,[[540+Math.cos(a)*110,940+Math.sin(a)*110],[x,y]],N.light,20);nsCircle(g,x,y,24,N.light);}
+   box(g,125,1515,830,100,N.deep);tx(g,'THE WORLD WATCHES HORMUZ',540,1565,42,N.light);
+ }
+ box(g,75,1740,930,5,'#c8bda8');box(g,75,1740,930*(7+k)/8,5,'#176879');
 }
 function nsCaption(g,t,S){
  const c=NS_SPEECH.find(x=>t>=x.start&&t<x.end);if(!c)return;

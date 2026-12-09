@@ -42,6 +42,13 @@ jobs:
           node --check studio/hormuz/scenes.js
       - name: Generate continuous narration and original CineCode scenes
         run: python3 studio/prepare_hormuz.py
+      - name: Check on-screen source punctuation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('studio/hormuz/scenes.js').read_text(encoding='utf-8')
+          assert not any(c in s for c in ('\u2013','\u2014'))
+          PY
       - name: Native scene stills
         working-directory: productions/hormuz
         run: |
@@ -60,12 +67,14 @@ jobs:
           assert len(p)==1,p
           d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p[0])],text=True))
           assert {s['codec_type'] for s in d['streams']} >= {'video','audio'}
+          v=next(s for s in d['streams'] if s['codec_type']=='video')
+          assert (v['width'],v['height']) == (540,960)
           assert abs(float(d['format']['duration'])-60)<.5
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hormuz-english-draft-v2
+          name: hormuz-english-draft-v3
           path: |
             productions/hormuz/*-draft.mp4
             productions/hormuz/renders/draft-v*.mp4

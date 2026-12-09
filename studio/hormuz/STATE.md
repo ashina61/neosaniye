@@ -8,7 +8,8 @@
 **Music:** none for provisional review; owner choice pending.
 **Sound identity:** synthetic by choice, designed infographic cues, no physical impact recordings or literal attack sounds. 24 motion-linked cues (only three whooshes; other cues are taps, ticks and hits) and quiet ambience.
 **Finishing:** none
-**Phase:** revised draft preview (revision 2); no final or publication approval.
+**Phase:** revised draft preview (revision 3); no final or publication approval.
 **Sources:** SOURCES.md; historical baseline 2025, current reporting dated 8 December 2026.
 **Revision notes:** v1 hook PASS; fix four still scenes, frozen windows, repeated pictures, even rhythm, eight whooshes, HORMUZ contrast and short ending.
+**Revision 3 notes:** V2 native QC verified hook PASS, zero action and sound flags, but seven seconds of repeated imagery (09 vs 03, 57 vs 51) and a frozen closing interval 57.8 to 59.4. Replace map with light atlas overview and close diagram; replace final globe composition with distinct light conclusion and moving causal arrows while preserving the measured closing hold. No QC exemptions.
 **Next action:** render all scene stills, then native make.py draft; assess hook, action, repeats, sound, text, and user feedback before final.
