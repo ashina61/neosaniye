@@ -7,9 +7,21 @@ const NS_DRAWS=[hook,map,oil,gas,news,shipping,pipes,world];
 const SCENES=NS_DRAWS.map((draw,i)=>({from:CUES[i],to:CUES[i+1],draw(g,k,t,S){g.save();draw(g,k,t,S);g.restore();nsCaption(g,t,S);},action:['Perspective tanker advances through water','Atlas reveals geography and changes scale','Countable oil units assemble into trade share mosaic','LNG tanker crosses depth layers','Dated news cards reveal','Deliveries move toward delays and cost buckets assemble','Alternate routes illuminate with limited capacity','Local shape morphs into connected world'][i],...(i===3?{in:{type:'wipe',dur:.28,dir:1}}:i===7?{in:{type:'dissolve',dur:.32}}:{}),amb:{kind:i===0||i===3?'water':'air',gain:.045}}));
 const SFX=CUES.slice(0,-1).flatMap((a,i)=>[.12,.48,.78].map((q,j)=>({at:a+q*(CUES[i+1]-a),voice:(i===0||i===4||i===7?['whoosh','tick','hit']:['tick','foley','hit'])[j],kind:'tap',dur:j===0?.4:.15,gain:[.10,.09,.15][j],wet:.10})));
 const ROOM={secs:.8,decay:3,tone:4800};
-const ARRANGEMENT=[{section:'sound design',from:0,to:DURATION,parts:[]}];
-function score(ctx,out) {
- // Provisional preview: native music choice awaits explicit user approval.
+const ARRANGEMENT=[
+ {section:'opening',from:0,to:CUES[2],parts:['atmosphere','pulse']},
+ {section:'scale',from:CUES[2],to:CUES[4],parts:['atmosphere','pulse','detail']},
+ {section:'tension',from:CUES[4],to:CUES[7],parts:['atmosphere','pulse']},
+ {section:'resolution',from:CUES[7],to:DURATION,parts:['atmosphere','detail']}
+];
+function score(ctx,out){
+ // Original continuous CineCode synthesis, sparse under dialogue; no external song.
+ const progression=['Dm','Bb','F','Csus2'];
+ for(let b=0;bar(b)<DURATION-.9;b++){
+  const at=bar(b),len=Math.min(2.5,DURATION-at);if(len<.85)continue;
+  pad(ctx,out,at,len,chord(progression[Math.floor(b/2)%4],3,{open:true}),.014);
+ }
+ for(const at of beats('pulse',60/BPM*2))if(at<DURATION-1.4)pluck(ctx,out,at,hz('D3'),.020);
+ for(const at of beats('detail',60/BPM*4))if(at<DURATION-1.4)pluck(ctx,out,at,hz('A4'),.012);
 }
 const N={sea:'#093f51',deep:'#092a38',land:'#d7b477',land2:'#c98749',light:'#fff1d5',amber:'#ffb33d',teal:'#21c3ac',red:'#ef6556'};
 function tx(g,s,x,y,z=42,c=N.light,a='center'){g.font='700 '+z+'px sans-serif';g.textAlign=a;g.textBaseline='middle';g.fillStyle=c;g.fillText(s,x,y,920);}
@@ -32,9 +44,9 @@ function hook(g,k,t,S){
  v.poly(g,[[-12,0,6],[12,0,6],[12,0,-26],[-12,0,-26]],'#15576a');
  for(let j=0;j<24;j++){let z=5-j*1.3;let d=.12*Math.sin(t*2+j);v.line(g,[[-6,d,z],[6,d,z]],'rgba(142,215,214,.26)',Math.max(1,S.u*.002));}
  for(let side of [-1,1]){const x=side*3.5;v.poly(g,[[x,0,6],[x+side*8,0,6],[x+side*8,0,-25],[x,0,-25]],'#bf9863');v.poly(g,[[x,0,6],[x,0,-25],[x+side*.65,.6,-25],[x+side*.65,.6,6]],'#785d43');}
- const z=2.0-5.5*k, dx=-1.6+3.2*k;
- const shipPoly=(p,c)=>v.poly(g,p.map(([x,y,z])=>[dx+x*1.35,y*1.35,z]),c);
- const shipLine=(p,c,w)=>v.line(g,p.map(([x,y,z])=>[dx+x*1.35,y*1.35,z]),c,w);
+ const z=2.0-3.2*k, dx=-2.1+4.2*k;
+ const shipPoly=(p,c)=>v.poly(g,p.map(([x,y,z])=>[dx+x*1.65,y*1.65,z]),c);
+ const shipLine=(p,c,w)=>v.line(g,p.map(([x,y,z])=>[dx+x*1.65,y*1.65,z]),c,w);
  shipPoly([[-.68,0,z+1.6],[.68,0,z+1.6],[.68,0,z-1.4],[0,0,z-2.25],[-.68,0,z-1.4]],'#bd5d41');
  shipPoly([[-.68,.52,z+1.6],[-.68,0,z+1.6],[-.68,0,z-1.4],[0,0,z-2.25],[0,.52,z-2.25],[-.68,.52,z-1.4]],'#743c32');
  shipPoly([[-.68,.52,z+1.6],[.68,.52,z+1.6],[.68,.52,z-1.4],[0,.52,z-2.25],[-.68,.52,z-1.4]],'#d9c5a0');
