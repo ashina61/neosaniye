@@ -7,21 +7,9 @@ const NS_DRAWS=[hook,map,oil,gas,news,shipping,pipes,world];
 const SCENES=NS_DRAWS.map((draw,i)=>({from:CUES[i],to:CUES[i+1],draw(g,k,t,S){g.save();draw(g,k,t,S);g.restore();nsCaption(g,t,S);},action:['Perspective tanker advances through water','Atlas reveals geography and changes scale','Countable oil units assemble into trade share mosaic','LNG tanker crosses depth layers','Dated news cards reveal','Deliveries move toward delays and cost buckets assemble','Alternate routes illuminate with limited capacity','Local shape morphs into connected world'][i],...(i===3?{in:{type:'wipe',dur:.28,dir:1}}:i===7?{in:{type:'dissolve',dur:.32}}:{}),amb:{kind:i===0||i===3?'water':'air',gain:.045}}));
 const SFX=CUES.slice(0,-1).flatMap((a,i)=>[.12,.48,.78].map((q,j)=>({at:a+q*(CUES[i+1]-a),voice:(i===0||i===4||i===7?['whoosh','tick','hit']:['tick','foley','hit'])[j],kind:'tap',dur:j===0?.4:.15,gain:[.10,.09,.15][j],wet:.10})));
 const ROOM={secs:.8,decay:3,tone:4800};
-const ARRANGEMENT=[
- {section:'opening',from:0,to:CUES[2],parts:['atmosphere','pulse']},
- {section:'scale',from:CUES[2],to:CUES[4],parts:['atmosphere','pulse','detail']},
- {section:'tension',from:CUES[4],to:CUES[7],parts:['atmosphere','pulse']},
- {section:'resolution',from:CUES[7],to:DURATION,parts:['atmosphere','detail']}
-];
-function score(ctx,out){
- // Original continuous CineCode synthesis, sparse under dialogue; no external song.
- const progression=['Dm','Bb','F','Csus2'];
- for(let b=0;bar(b)<DURATION-.9;b++){
-  const at=bar(b),len=Math.min(2.5,DURATION-at);if(len<.85)continue;
-  pad(ctx,out,at,len,chord(progression[Math.floor(b/2)%4],3,{open:true}),.014);
- }
- for(const at of beats('pulse',60/BPM*2))if(at<DURATION-1.4)pluck(ctx,out,at,hz('D3'),.020);
- for(const at of beats('detail',60/BPM*4))if(at<DURATION-1.4)pluck(ctx,out,at,hz('A4'),.012);
+const ARRANGEMENT=[{section:'sound design',from:0,to:DURATION,parts:[]}];
+function score(ctx,out) {
+ // Provisional preview: native music choice awaits explicit user approval.
 }
 const N={sea:'#093f51',deep:'#092a38',land:'#d7b477',land2:'#c98749',light:'#fff1d5',amber:'#ffb33d',teal:'#21c3ac',red:'#ef6556'};
 function tx(g,s,x,y,z=42,c=N.light,a='center'){g.font='700 '+z+'px sans-serif';g.textAlign=a;g.textBaseline='middle';g.fillStyle=c;g.fillText(s,x,y,920);}
@@ -38,21 +26,23 @@ function setup(g,S,k,no,tag,heading,sub,variant=0){
 }
 function vessel(g,x,y,angle,scale=1){g.save();g.translate(x,y);g.rotate(angle);g.scale(scale,scale);nsPoly(g,[[-80,-25],[55,-25],[89,0],[55,25],[-80,25],[-94,0]],N.light);box(g,-65,-18,95,36,N.land2);for(let i=0;i<4;i++)box(g,-58+i*23,-12,16,24,N.amber);box(g,33,-19,22,38,N.teal);g.restore();}
 function hook(g,k,t,S){
- // Native VIEW perspective dolly, tanker's forward travel remains independent of camera motion.
- const u=EASE.inOut(k),v=VIEW.of({x:3.4-1.2*u,y:3.8-.8*u,z:8.8-2*u,tx:0,ty:0,tz:-1.2,fov:54},S);
+ // Native VIEW perspective, locked camera with a large independently moving tanker.
+ const v=VIEW.of({x:2.5,y:4.0,z:8.6,tx:0,ty:0,tz:-1.2,fov:50},S);
  const sky=g.createLinearGradient(0,0,0,S.H);sky.addColorStop(0,'#132b3b');sky.addColorStop(.48,'#377482');sky.addColorStop(1,'#092c3a');g.fillStyle=sky;g.fillRect(0,0,S.W,S.H);
  v.poly(g,[[-12,0,6],[12,0,6],[12,0,-26],[-12,0,-26]],'#15576a');
  for(let j=0;j<24;j++){let z=5-j*1.3;let d=.12*Math.sin(t*2+j);v.line(g,[[-6,d,z],[6,d,z]],'rgba(142,215,214,.26)',Math.max(1,S.u*.002));}
  for(let side of [-1,1]){const x=side*3.5;v.poly(g,[[x,0,6],[x+side*8,0,6],[x+side*8,0,-25],[x,0,-25]],'#bf9863');v.poly(g,[[x,0,6],[x,0,-25],[x+side*.65,.6,-25],[x+side*.65,.6,6]],'#785d43');}
- const z=1.5-4*k;
- v.poly(g,[[-.68,0,z+1.6],[.68,0,z+1.6],[.68,0,z-1.4],[0,0,z-2.25],[-.68,0,z-1.4]],'#bd5d41');
- v.poly(g,[[-.68,.52,z+1.6],[-.68,0,z+1.6],[-.68,0,z-1.4],[0,0,z-2.25],[0,.52,z-2.25],[-.68,.52,z-1.4]],'#743c32');
- v.poly(g,[[-.68,.52,z+1.6],[.68,.52,z+1.6],[.68,.52,z-1.4],[0,.52,z-2.25],[-.68,.52,z-1.4]],'#d9c5a0');
- for(let i=0;i<3;i++){let a=z-.95+i*.65;v.poly(g,[[-.46,.58,a],[.46,.58,a],[.46,.58,a+.48],[-.46,.58,a+.48]],'#b17643');}
- v.poly(g,[[-.42,.58,z+.95],[.42,.58,z+.95],[.42,1.2,z+.95],[-.42,1.2,z+.95]],'#f7edd8');
- v.poly(g,[[-.42,1.2,z+.95],[.42,1.2,z+.95],[.42,1.2,z+1.48],[-.42,1.2,z+1.48]],'#fff4df');
- v.line(g,[[0,1.2,z+1.2],[0,1.7,z+1.2]],'#efe1bc',S.u*.004);
- for(let i=0;i<4;i++){let w=.7+i*.25;v.line(g,[[-w,0,z+2+i*.55],[0,0,z+1.65+i*.55],[w,0,z+2+i*.55]],'rgba(207,246,241,.65)',S.u*.005);}
+ const z=2.0-5.5*k, dx=-1.6+3.2*k;
+ const shipPoly=(p,c)=>v.poly(g,p.map(([x,y,z])=>[dx+x*1.35,y*1.35,z]),c);
+ const shipLine=(p,c,w)=>v.line(g,p.map(([x,y,z])=>[dx+x*1.35,y*1.35,z]),c,w);
+ shipPoly([[-.68,0,z+1.6],[.68,0,z+1.6],[.68,0,z-1.4],[0,0,z-2.25],[-.68,0,z-1.4]],'#bd5d41');
+ shipPoly([[-.68,.52,z+1.6],[-.68,0,z+1.6],[-.68,0,z-1.4],[0,0,z-2.25],[0,.52,z-2.25],[-.68,.52,z-1.4]],'#743c32');
+ shipPoly([[-.68,.52,z+1.6],[.68,.52,z+1.6],[.68,.52,z-1.4],[0,.52,z-2.25],[-.68,.52,z-1.4]],'#d9c5a0');
+ for(let i=0;i<3;i++){let a=z-.95+i*.65;shipPoly([[-.46,.58,a],[.46,.58,a],[.46,.58,a+.48],[-.46,.58,a+.48]],'#b17643');}
+ shipPoly([[-.42,.58,z+.95],[.42,.58,z+.95],[.42,1.2,z+.95],[-.42,1.2,z+.95]],'#f7edd8');
+ shipPoly([[-.42,1.2,z+.95],[.42,1.2,z+.95],[.42,1.2,z+1.48],[-.42,1.2,z+1.48]],'#fff4df');
+ shipLine([[0,1.2,z+1.2],[0,1.7,z+1.2]],'#efe1bc',S.u*.004);
+ for(let i=0;i<4;i++){let w=.7+i*.25;shipLine([[-w,0,z+2+i*.55],[0,0,z+1.65+i*.55],[w,0,z+2+i*.55]],'rgba(207,246,241,.65)',S.u*.005);}
  g.save();g.translate(S.W/2,S.H/2);g.scale(S.u,S.u);
  text(g,S,'ONE NARROW PASSAGE',0,-.66,.075,'#fff1d5',1,null,{reveal:MOTION.at(t,0,.65),by:'word'});
  text(g,S,'STRAIT OF HORMUZ',0,.50,.047,'#ffb33d',1,null,{reveal:MOTION.at(t,.2,.8),by:'word'});g.restore();
