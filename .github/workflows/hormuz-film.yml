@@ -1,4 +1,4 @@
-name: NeoSaniye Hormuz V8 Film mode proof
+name: NeoSaniye Hormuz V8 Film mode video
 on:
   push:
     branches: [cinecode-clean]
@@ -9,9 +9,9 @@ on:
 permissions:
   contents: read
 jobs:
-  style-proof:
+  film-draft:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
     env:
       CINECODE_NO_OPEN: "1"
       PYTHONUTF8: "1"
@@ -29,7 +29,7 @@ jobs:
       - name: Install missing free render prerequisites
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q ffmpeg
+          sudo apt-get install -y -q ffmpeg espeak-ng libsndfile1
           if ! command -v google-chrome && ! command -v google-chrome-stable && ! command -v chromium; then
             curl -fsSL --retry 3 https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o /tmp/cinecode-chrome.deb
             sudo apt-get install -y /tmp/cinecode-chrome.deb
@@ -40,6 +40,8 @@ jobs:
         run: |
           test "$(git -C cinecode rev-parse HEAD)" = "610a8504f8348475ba788082deb576d3ea28348b"
           node --check studio/hormuz-film/world.mjs
+          node --check studio/hormuz-film/draft_world.mjs
+          python3 -m py_compile studio/hormuz-film/render_draft.py
           ffmpeg -version
           "$CHROME_PATH" --version
       - name: Initialize original Film mode and author scene
@@ -71,11 +73,26 @@ jobs:
           node tools/capture.mjs --url engine/scene.html --out review/style-opening --start 12 --end 12 --workers 1 --flags "--use-angle=swiftshader --enable-unsafe-swiftshader" --params "look=cinematic-realistic&w=1080&h=1920"
           node tools/capture.mjs --url engine/scene.html --out review/style-atlas --start 48 --end 48 --workers 1 --flags "--use-angle=swiftshader --enable-unsafe-swiftshader" --params "look=cinematic-realistic&w=1080&h=1920&shot=atlas"
           test "$(find review -type f -name '*.png' | wc -l)" -ge 2
+      - name: Install free local English narration dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install -r studio/requirements-voice.txt
+      - name: Render complete V8 animated draft with audio and native QC
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+          OMP_NUM_THREADS: "2"
+        run: python3 studio/hormuz-film/render_draft.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hormuz-v8-film-style-proof
+          name: hormuz-v8-film-video-draft
           path: |
+            productions/hormuz-v8/renders/Hormuz-V8-draft.mp4
+            productions/hormuz-v8/English.srt
+            productions/hormuz-v8/shots.json
+            productions/hormuz-v8/STATE.md
+            productions/hormuz-v8/SOURCES.md
+            productions/hormuz-v8/LICENSES.csv
             productions/hormuz-v8/review/
             productions/hormuz-v8/logs/
             productions/hormuz-v8/engine/scene.html
