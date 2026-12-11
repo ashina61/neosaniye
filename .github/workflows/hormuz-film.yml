@@ -6,6 +6,9 @@ on:
       - 'studio/hormuz-film/**'
       - '.github/workflows/hormuz-film.yml'
   workflow_dispatch:
+concurrency:
+  group: hormuz-film-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -82,12 +85,20 @@ jobs:
           HF_HUB_DISABLE_TELEMETRY: "1"
           OMP_NUM_THREADS: "2"
         run: python3 studio/hormuz-film/render_draft.py
-      - uses: actions/upload-artifact@v4
+      - name: Upload verified MP4 preview ZIP
+        uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('productions/hormuz-v8/review/ffprobe.json') != '' && hashFiles('productions/hormuz-v8/renders/Hormuz-V8-draft.mp4') != '' }}
+        with:
+          name: hormuz-v8-MP4-preview
+          path: productions/hormuz-v8/renders/Hormuz-V8-draft.mp4
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload review and diagnostics separately
+        uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hormuz-v8-film-video-draft
+          name: hormuz-v8-diagnostics
           path: |
-            productions/hormuz-v8/renders/Hormuz-V8-draft.mp4
             productions/hormuz-v8/English.srt
             productions/hormuz-v8/shots.json
             productions/hormuz-v8/STATE.md
