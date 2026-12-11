@@ -1,6 +1,6 @@
 """V8 draft: native CineCode Film-mode picture, existing provisional English voice and original score."""
 from pathlib import Path
-import json, shutil, subprocess, sys
+import json, shutil, subprocess, sys, time
 from urllib.parse import urlencode
 ROOT=Path(__file__).resolve().parents[2]
 P=ROOT/"productions/hormuz-v8"
@@ -10,7 +10,13 @@ FLAGS="--use-angle=swiftshader --enable-unsafe-swiftshader"
 def run(*args,cwd=P):
     subprocess.run([str(a) for a in args],cwd=cwd,check=True)
 def capture(*args,cwd=P):
-    run("node","tools/capture.mjs",*args,"--flags",FLAGS,cwd=cwd)
+    for attempt in range(3):
+        try:
+            run("node","tools/capture.mjs",*args,"--flags",FLAGS,cwd=cwd)
+            return
+        except subprocess.CalledProcessError:
+            if attempt==2: raise
+            time.sleep(5*(attempt+1))
 def main():
     # Reuse V7's measured narration and approved code music, not V7's picture.
     run(sys.executable,ROOT/"studio/prepare_hormuz.py",cwd=ROOT)
@@ -24,6 +30,7 @@ def main():
     # Build the actual Film mode scene, leaving CineCode's engine contract intact.
     page=P/"engine/scene.html"
     src=(ROOT/"cinecode/starter/scene.html").read_text()
+    src=src.replace("https://cdn.jsdelivr.net/npm/three@0.186.1/", "./vendor/three/").replace("https://cdn.jsdelivr.net/npm/postprocessing@6.39.5/", "./vendor/postprocessing/")
     start=src.index("// ---------------------------------------------------------------- world")
     end=src.index("// The film's type by role",start)
     src=src[:start]+(SRC/"draft_world.mjs").read_text()+"\n"+src[end:]
