@@ -26,12 +26,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install missing free render prerequisites
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg
+          if ! command -v google-chrome && ! command -v google-chrome-stable && ! command -v chromium; then
+            curl -fsSL --retry 3 https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o /tmp/cinecode-chrome.deb
+            sudo apt-get install -y /tmp/cinecode-chrome.deb
+          fi
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"
       - name: Check pinned upstream kit and tools
         run: |
           test "$(git -C cinecode rev-parse HEAD)" = "610a8504f8348475ba788082deb576d3ea28348b"
           node --check studio/hormuz-film/world.mjs
           ffmpeg -version
-          google-chrome --version
+          "$CHROME_PATH" --version
       - name: Initialize original Film mode and author scene
         run: |
           mkdir -p productions
@@ -53,13 +63,13 @@ jobs:
       - name: Native three.js deterministic render verification
         working-directory: productions/hormuz-v8
         run: |
-          node tools/capture.mjs --url engine/scene.html --probe --params "look=cinematic-realistic&w=540&h=960"
-          node tools/capture.mjs --url engine/scene.html --verify --params "look=cinematic-realistic&w=540&h=960"
+          node tools/capture.mjs --url engine/scene.html --probe --flags "--use-angle=swiftshader --enable-unsafe-swiftshader" --params "look=cinematic-realistic&w=540&h=960"
+          node tools/capture.mjs --url engine/scene.html --verify --flags "--use-angle=swiftshader --enable-unsafe-swiftshader" --params "look=cinematic-realistic&w=540&h=960"
       - name: Native style proof frames
         working-directory: productions/hormuz-v8
         run: |
-          node tools/capture.mjs --url engine/scene.html --out review/style-opening --start 12 --end 12 --workers 1 --params "look=cinematic-realistic&w=1080&h=1920"
-          node tools/capture.mjs --url engine/scene.html --out review/style-atlas --start 48 --end 48 --workers 1 --params "look=cinematic-realistic&w=1080&h=1920&shot=atlas"
+          node tools/capture.mjs --url engine/scene.html --out review/style-opening --start 12 --end 12 --workers 1 --flags "--use-angle=swiftshader --enable-unsafe-swiftshader" --params "look=cinematic-realistic&w=1080&h=1920"
+          node tools/capture.mjs --url engine/scene.html --out review/style-atlas --start 48 --end 48 --workers 1 --flags "--use-angle=swiftshader --enable-unsafe-swiftshader" --params "look=cinematic-realistic&w=1080&h=1920&shot=atlas"
           test "$(find review -type f -name '*.png' | wc -l)" -ge 2
       - uses: actions/upload-artifact@v4
         if: always()
