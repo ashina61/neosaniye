@@ -51,12 +51,16 @@ jobs:
         run: |
           mkdir -p productions
           python3 cinecode/scripts/init_film.py productions/hormuz-v8 --title "Hormuz V8"
+          npm install --prefix productions/hormuz-v8/engine/vendor --no-audit --no-fund --ignore-scripts --save-exact three@0.186.1 postprocessing@6.39.5
+          mv productions/hormuz-v8/engine/vendor/node_modules/three productions/hormuz-v8/engine/vendor/three
+          mv productions/hormuz-v8/engine/vendor/node_modules/postprocessing productions/hormuz-v8/engine/vendor/postprocessing
           python3 - <<'PY'
           from pathlib import Path
           root=Path("productions/hormuz-v8")
           assert (root/"engine/scene.html").is_file() and not (root/"film.html").exists()
           p=root/"engine/scene.html"
           s=p.read_text(encoding="utf-8")
+          s=s.replace("https://cdn.jsdelivr.net/npm/three@0.186.1/", "./vendor/three/").replace("https://cdn.jsdelivr.net/npm/postprocessing@6.39.5/", "./vendor/postprocessing/")
           start=s.index("// ---------------------------------------------------------------- world")
           end=s.index("// The film's type by role", start)
           world=Path("studio/hormuz-film/world.mjs").read_text(encoding="utf-8")
@@ -73,8 +77,9 @@ jobs:
       - name: Native style proof frames
         working-directory: productions/hormuz-v8
         run: |
-          node tools/capture.mjs --url engine/scene.html --out review/style-opening --start 12 --end 12 --workers 1 --flags "--use-angle=swiftshader --enable-unsafe-swiftshader" --params "look=cinematic-realistic&w=1080&h=1920"
-          node tools/capture.mjs --url engine/scene.html --out review/style-atlas --start 48 --end 48 --workers 1 --flags "--use-angle=swiftshader --enable-unsafe-swiftshader" --params "look=cinematic-realistic&w=1080&h=1920&shot=atlas"
+          retry() { for attempt in 1 2 3; do "$@" && return 0; sleep 5; done; return 1; }
+          retry node tools/capture.mjs --url engine/scene.html --out review/style-opening --start 12 --end 12 --workers 1 --flags "--use-angle=swiftshader --enable-unsafe-swiftshader" --params "look=cinematic-realistic&w=1080&h=1920"
+          retry node tools/capture.mjs --url engine/scene.html --out review/style-atlas --start 48 --end 48 --workers 1 --flags "--use-angle=swiftshader --enable-unsafe-swiftshader" --params "look=cinematic-realistic&w=1080&h=1920&shot=atlas"
           test "$(find review -type f -name '*.png' | wc -l)" -ge 2
       - name: Install free local English narration dependencies
         run: |
