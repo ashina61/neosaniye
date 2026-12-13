@@ -78,7 +78,7 @@ if(shot===2){
 if(shot===3){
  // Fifteen physical units then 34 of 100 trade-share units.
  const barrels=new THREE.Group(),grid=new THREE.Group();chart.add(barrels,grid);
- for(let i=0;i<15;i++){let x=(i%5-2)*1.4,z=(Math.floor(i/5)-1)*1.8;let b=cylinder(.49,.9,x,.48,z,amber,barrels);for(let y of [.25,.7])cylinder(.51,.07,x,y,z,dark,barrels);moving.push(b);}
+ for(let i=0;i<15;i++){let x=(i%5-2)*1.4,z=(Math.floor(i/5)-1)*1.8;const b=new THREE.Group();barrels.add(b);b.userData.home=[x,z];cylinder(.57,1.1,0,.55,0,amber,b);for(let y of [.23,.87])cylinder(.59,.08,0,y,0,dark,b);moving.push(b);}
  for(let i=0;i<100;i++)cube(.65,.28,.65,(i%10-4.5)*.76,.18,(Math.floor(i/10)-4.5)*.76,i<34?amber:steel,grid);
  chart.userData.barrels=barrels;chart.userData.grid=grid;
 }
@@ -97,7 +97,10 @@ if(shot===7){
  for(let i=0;i<3;i++){let x=-3+i*3;cylinder(.65,1.8,x,.9,-3,pale);cylinder(.7,.12,x,1.85,-3,steel);}
  const route=[[-3,.2,-3],[-3,.2,0],[0,.2,1.8],[3,.2,1.8],[3,.2,3]];
  tube(route,.23,amber);tube([[0,.2,-3],[0,.2,0],[3,.2,1.8]],.12,steel);
- moving.push(sphere(.24,-3,.4,-3,pale));
+ const curve=new THREE.CatmullRomCurve3(route.map(p=>new THREE.Vector3(p[0],.66,p[2])),false,'centripetal');
+ chart.userData.flow=curve;
+ for(let i=0;i<5;i++){const bead=sphere(.43,-3,.66,-3,new THREE.MeshBasicMaterial({color:'#fff1a8'}));moving.push(bead);}
+ for(let i=0;i<3;i++){const valve=new THREE.Group();chart.add(valve);valve.position.set(-3+i*3,2.05,-3);box(valve,1.25,.12,.23,0,0,0,red);box(valve,.23,.12,1.25,0,0,0,red);moving.push(valve);}
 }
 if(shot===8){
  const globe=sphere(2.5,0,2.8,0,blue);
@@ -110,13 +113,16 @@ const setTime=(t,frame)=>{
  const u=Math.min(1,t/DURATION),e=EASE.inertia(u);
  if(shot===2)moving.forEach((o,i)=>{o.position.x=-10+((i*3.8+u*10)%20);o.position.z=.18*Math.sin(o.position.x*.4);});
  if(shot===3){let a=chart.userData.barrels,b=chart.userData.grid;a.visible=u<.52;b.visible=!a.visible;
-  moving.forEach((o,i)=>{o.position.y=.48+Math.max(0,1-Math.min(1,u*33-i))*2.6;});
-  b.children.forEach((o,i)=>{let n=Math.max(0,Math.min(1,(u-.52)*230-i));o.scale.y=.3+.7*n;});}
+  moving.forEach((o,i)=>{const [x,z]=o.userData.home;const entry=Math.max(0,Math.min(1,(u-i*.021)/.15));const p=EASE.inertia(entry);
+   o.position.set(x+(x<0?-1:1)*(1-p)*5, (1-p)*3+.12*Math.sin(t*4+i)*p,z+(1-p)*2);o.rotation.y=(1-p)*2.5+t*.13; o.rotation.z=(1-p)*.38; o.visible=entry>0;});
+  b.children.forEach((o,i)=>{const row=Math.floor(i/10),col=i%10;const entry=Math.max(0,Math.min(1,(u-.52-(row+col)*.012)/.16));const p=EASE.inertia(entry);
+   const wave=.5+.5*Math.sin(t*5-col*.8-row*.45);o.visible=entry>0;o.scale.set(.8+.2*p,.3+.7*p+(i<34?2.8*wave*p:.22*wave*p),.8+.2*p);
+   o.position.set((col-4.5)*.76,.18+(1-p)*2.8+(i<34?.18*wave:0),(row-4.5)*.76+(1-p)*4);});}
  if(shot===5)moving.forEach((o,i)=>{o.position.x=Math.sin((u+i*.15)*Math.PI)*.9;});
  if(shot===6){let x=-3+6*e;moving[0].position.x=x;moving[1].position.x=x;moving[1].position.y=3-.9*Math.sin(u*Math.PI);moving[2].position.x=x;moving[2].scale.y=(4.8-moving[1].position.y)/1.4;moving[2].position.y=(4.8+moving[1].position.y)/2;}
- if(shot===7){let p=EASE.inertia(u);moving[0].position.set(p<.5?-3:-3+12*(p-.5),.45,p<.5?-3+9.6*p:1.8);}
+ if(shot===7){for(let i=0;i<5;i++){const p=(u*2.05+i*.19)%1;moving[i].position.copy(chart.userData.flow.getPoint(p));moving[i].scale.setScalar(.85+.25*Math.sin(t*6-i));}for(let i=5;i<8;i++)moving[i].rotation.y=t*1.7+(i-5)*.8;}
  if(shot===8){moving[0].rotation.y=t*.45;moving.slice(1).forEach((o,i)=>o.rotation.y=i*Math.PI/3+t*.11);}
  let target=shot===8?[0,2.4,0]:[0,.7,0];
- const position=shot===2?[1.5+2*e,23,10]:shot===3?[5-2*e,15,12]:shot===5?[4-2*e,12,10]:shot===6?[11-3*e,7,13]:shot===7?[5,14,12-2*e]:[8-2*e,5,11];
+ const position=shot===2?[1.5+2*e,23,10]:shot===3?[3.5,12.5,10]:shot===5?[4-2*e,12,10]:shot===6?[11-3*e,7,13]:shot===7?[4,11,10]:[8-2*e,5,11];
  apply(camera,{position,target,fov:shot===2?55:46});
 };
