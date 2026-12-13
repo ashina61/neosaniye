@@ -89,16 +89,31 @@ if(shot===2){
  const edge=pts.map(([x,y])=>new THREE.Vector3(x,.52,-y));edge.push(edge[0].clone());chart.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(edge),new THREE.LineBasicMaterial({color:'#e2bd7c'})));};
  coast([[-12,8],[12,8],[12,2],[7,1],[4,2],[2,.4],[-1,1.6],[-5,2.7],[-12,3]]);
  coast([[-12,-8],[12,-8],[12,-3],[8,-2],[5,-3],[2,-1.8],[-1,-2.6],[-6,-3],[-12,-2.7]]);
- tube([[-10,.05,0],[-5,.05,0],[0,.05,.5],[5,.05,0],[10,.05,-.5]],.07,amber);
- for(let i=0;i<5;i++){const vessel=new THREE.Group();chart.add(vessel);cube(1.1,.22,.43,0,0,0,amber,vessel);cube(.24,.21,.31,-.30,.17,0,ivory,vessel);moving.push(vessel);}
+ // Raised, readable route with two directions of traffic and independently animated progress.
+ const route=new THREE.CatmullRomCurve3([[-10,.28,-.4],[-5,.28,-.1],[0,.28,.5],[5,.28,0],[10,.28,-.5]].map(p=>new THREE.Vector3(...p)),false,'centripetal');
+ chart.userData.route=route;
+ tube([[-10,.15,-.4],[-5,.15,-.1],[0,.15,.5],[5,.15,0],[10,.15,-.5]],.11,amber);
+ const routeGlow=new THREE.MeshBasicMaterial({color:'#ffd083'});
+ const segments=[];for(let i=0;i<32;i++){let p=route.getPoint(i/32),q=route.getPoint((i+1)/32);let mid=p.clone().lerp(q,.5);let o=mesh(chart,new THREE.CylinderGeometry(.18,.18,p.distanceTo(q),10),routeGlow,mid.x,mid.y,mid.z);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),q.clone().sub(p).normalize());o.castShadow=false;segments.push(o);}
+ chart.userData.routeSegments=segments;
+ const gate=new THREE.Group();chart.add(gate);gate.position.set(0,.3,.5);
+ for(let j=0;j<2;j++){let ring=mesh(gate,new THREE.RingGeometry(.7,.84,48),new THREE.MeshBasicMaterial({color:'#ffe0a4',side:THREE.DoubleSide,transparent:true,opacity:.8,depthWrite:false}),0,.06+j*.012,0);ring.rotation.x=-Math.PI/2;}
+ chart.userData.gate=gate;
+ for(let i=0;i<6;i++){const vessel=new THREE.Group();chart.add(vessel);const body=cube(1.45,.32,.60,0,0,0,i%2?steel:amber,vessel);cube(.36,.27,.42,-.43,.23,0,ivory,vessel);const bow=mesh(vessel,new THREE.ConeGeometry(.34,.5,4),body.material,.94,0,0);bow.rotation.z=-Math.PI/2;const wake=mesh(vessel,new THREE.PlaneGeometry(1.45,.44),new THREE.MeshBasicMaterial({color:'#acd9dc',transparent:true,opacity:.46,side:THREE.DoubleSide,depthWrite:false}),-1.45,-.14,0);wake.rotation.x=-Math.PI/2;moving.push(vessel);}
  // Compass and depth bands are diagrammatic rather than navigational.
  for(let j=0;j<3;j++){const m=new THREE.LineBasicMaterial({color:'#77b2bf',transparent:true,opacity:.28});const pts=[];for(let i=0;i<=64;i++){let x=-11+i*22/64;pts.push(new THREE.Vector3(x,.035,(j-1)*.7+.14*Math.sin(x*.9)));}chart.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),m));}
 }
 if(shot===3){
  // Fifteen physical units then 34 of 100 trade-share units.
- const barrels=new THREE.Group(),grid=new THREE.Group();chart.add(barrels,grid);
+ const barrels=new THREE.Group(),grid=new THREE.Group(),counter=new THREE.Group();chart.add(barrels,grid,counter);
+ // Distinct second composition: a large 34 / 100 graphic, rather than returning to the empty opening.
+ const counterCanvas=document.createElement('canvas');counterCanvas.width=768;counterCanvas.height=256;const ctx=counterCanvas.getContext('2d');
+ ctx.fillStyle='#122d3b';ctx.fillRect(0,0,768,256);ctx.fillStyle='#ffce81';ctx.font='bold 104px sans-serif';ctx.textAlign='center';ctx.fillText('34 / 100',384,130);ctx.fillStyle='#f4f0e5';ctx.font='bold 30px sans-serif';ctx.fillText('GLOBAL CRUDE TRADE',384,190);
+ const ct=new THREE.CanvasTexture(counterCanvas);ct.colorSpace=THREE.SRGBColorSpace;
+ const plaque=mesh(counter,new THREE.PlaneGeometry(7.8,2.6),new THREE.MeshBasicMaterial({map:ct,side:THREE.DoubleSide}),0,.08,-5.7);plaque.rotation.x=-Math.PI/2;plaque.castShadow=false;
+ chart.userData.counter=counter;
  for(let i=0;i<15;i++){let x=(i%5-2)*1.4,z=(Math.floor(i/5)-1)*1.8;const b=new THREE.Group();barrels.add(b);b.userData.home=[x,z];cylinder(.57,1.1,0,.55,0,amber,b);for(let y of [.23,.87])cylinder(.59,.08,0,y,0,dark,b);moving.push(b);}
- for(let i=0;i<100;i++)cube(.65,.28,.65,(i%10-4.5)*.76,.18,(Math.floor(i/10)-4.5)*.76,i<34?amber:steel,grid);
+ for(let i=0;i<100;i++){const m=(i<34?amber:steel).clone();const o=cube(.65,.28,.65,(i%10-4.5)*.76,.18,(Math.floor(i/10)-4.5)*.76,m,grid);o.userData.highlight=i<34;}
  chart.userData.barrels=barrels;chart.userData.grid=grid;
 }
 if(shot===5){
@@ -140,18 +155,29 @@ if(shot===8){
 const setTime=(t,frame)=>{
  if(maritime){maritimeTime(t,frame);if(shot===4)apply(camera,{position:[12,4.5,ship.position.z+8-2*t/DURATION],target:[0,1.25,ship.position.z],fov:47});return;}
  const u=Math.min(1,t/DURATION),e=EASE.inertia(u);
- if(shot===2)moving.forEach((o,i)=>{o.position.x=-10+((i*3.8+u*10)%20);o.position.z=.18*Math.sin(o.position.x*.4);});
- if(shot===3){let a=chart.userData.barrels,b=chart.userData.grid;a.visible=u<.52;b.visible=!a.visible;
-  moving.forEach((o,i)=>{const [x,z]=o.userData.home;const entry=Math.max(0,Math.min(1,(u-i*.021)/.15));const p=EASE.inertia(entry);
-   o.position.set(x+(x<0?-1:1)*(1-p)*5, (1-p)*3+.12*Math.sin(t*4+i)*p,z+(1-p)*2);o.rotation.y=(1-p)*2.5+t*.13; o.rotation.z=(1-p)*.38; o.visible=entry>0;});
-  b.children.forEach((o,i)=>{const row=Math.floor(i/10),col=i%10;const entry=Math.max(0,Math.min(1,(u-.52-(row+col)*.012)/.16));const p=EASE.inertia(entry);
-   const wave=.5+.5*Math.sin(t*5-col*.8-row*.45);o.visible=entry>0;o.scale.set(.8+.2*p,.3+.7*p+(i<34?2.8*wave*p:.22*wave*p),.8+.2*p);
-   o.position.set((col-4.5)*.76,.18+(1-p)*2.8+(i<34?.18*wave:0),(row-4.5)*.76+(1-p)*4);});}
+ if(shot===2){
+ const r=chart.userData.route;
+ moving.forEach((o,i)=>{const v=(i*.157+u*1.35)%1;const reverse=i%2===1;const p=reverse?1-v:v;const pt=r.getPoint(p), tangent=r.getTangent(p);
+  o.position.set(pt.x,.42,pt.z+(reverse?-.52:.52));o.rotation.y=-Math.atan2(tangent.z,tangent.x)+(reverse?Math.PI:0);
+  const fade=Math.min(1,v*16,(1-v)*16);o.scale.setScalar(.65+.35*fade);});
+ const n=Math.floor((.08+.92*u)*32);chart.userData.routeSegments.forEach((o,i)=>{o.visible=i<n;});
+ chart.userData.gate.children.forEach((o,i)=>{const pulse=(t*.8+i*.5)%1;o.scale.setScalar(1+pulse*1.8);o.material.opacity=.82*(1-pulse);});
+ }
+ if(shot===3){let a=chart.userData.barrels,b=chart.userData.grid,c=chart.userData.counter;
+ // Match the half-way typography change. No blank frame or matching empty floor at either beat.
+ a.visible=u<.5;b.visible=u>=.5;c.visible=b.visible;
+ c.position.y=.12;c.scale.setScalar(.94+.06*EASE.inertia(Math.max(0,Math.min(1,(u-.5)*6))));
+ a.rotation.y=-.16+u*.9;a.position.z=-.45+u*1.4;
+  moving.forEach((o,i)=>{const [x,z]=o.userData.home;const entry=Math.max(0,Math.min(1,(u+.075-i*.018)/.14));const p=EASE.inertia(entry);
+   o.position.set(x+(x<0?-1:1)*(1-p)*5, (1-p)*3+.12*Math.sin(t*4+i)*p,z+(1-p)*2);o.rotation.y=(1-p)*2.5+t*.36; o.rotation.z=(1-p)*.38; o.visible=entry>0;});
+  b.children.forEach((o,i)=>{const row=Math.floor(i/10),col=i%10;const entry=Math.max(0,Math.min(1,(u-.5-(row+col)*.008)/.14));const p=EASE.inertia(entry);
+   const wave=.5+.5*Math.sin(t*5-col*.8-row*.45);o.visible=true;o.scale.set(.8+.2*p,.6+.4*p+(i<34?2.1*wave*p:.22*wave*p),.8+.2*p);o.material.color.set(i<34? '#dcac58':'#49636a').lerp(new THREE.Color(i<34?'#ffe1a0':'#7a9ea0'),p*(i<34?.5*wave:.6));
+   o.position.set((col-4.5)*.76,.18+(i<34?.18*wave*p:0),(row-4.5)*.76+(1-p)*.3);});}
  if(shot===5)moving.forEach((o,i)=>{o.position.x=Math.sin((u+i*.15)*Math.PI)*.9;});
  if(shot===6){let x=-3+6*e;moving[0].position.x=x;moving[1].position.x=x;moving[1].position.y=3-.9*Math.sin(u*Math.PI);moving[2].position.x=x;moving[2].scale.y=(4.8-moving[1].position.y)/1.4;moving[2].position.y=(4.8+moving[1].position.y)/2;}
  if(shot===7){for(let i=0;i<5;i++){const p=(u*2.05+i*.19)%1;moving[i].position.copy(chart.userData.flow.getPoint(p));moving[i].scale.setScalar(.85+.25*Math.sin(t*6-i));}for(let i=5;i<8;i++)moving[i].rotation.y=t*1.7+(i-5)*.8;}
  if(shot===8){moving[0].rotation.y=t*.45;moving.slice(1).forEach((o,i)=>o.rotation.y=i*Math.PI/3+t*.11);}
  let target=shot===8?[0,2.4,0]:[0,.7,0];
- const position=shot===2?[.5+1.5*e,26,14]:shot===3?[3.5,16,14]:shot===5?[4-2*e,12,10]:shot===6?[10-2*e,10,18]:shot===7?[4,14,13]:[8-2*e,6,15];
- apply(camera,{position,target,fov:shot===2?55:46});
+ const position=shot===2?[.5,19,10]:shot===3?(u<.5?[3.2,13,12]:[.1,19,7]):shot===5?[4-2*e,12,10]:shot===6?[10-2*e,10,18]:shot===7?[4,14,13]:[8-2*e,6,15];
+ apply(camera,{position,target,fov:shot===2?52:shot===3?(u<.5?46:50):46});
 };
