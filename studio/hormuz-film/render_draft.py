@@ -1,6 +1,6 @@
 """V8 draft: native CineCode Film-mode picture, existing provisional English voice and original score."""
 from pathlib import Path
-import json, shutil, subprocess, sys, time
+import json, shutil, subprocess, sys, time, math, random, wave, array
 from urllib.parse import urlencode
 ROOT=Path(__file__).resolve().parents[2]
 P=ROOT/"productions/hormuz-v8"
@@ -17,6 +17,74 @@ def capture(*args,cwd=P):
         except subprocess.CalledProcessError:
             if attempt==2: raise
             time.sleep(5*(attempt+1))
+
+# Original, deterministic editorial sound design. Separate stems on the native mix's sfx bus.
+def event_stem(path,kind,variant):
+    rate=48000
+    durations={"wake":.65,"tick":.17,"barrel":.28,"grid":.23,"record":.32,"motor":.7,"cargo":.42,"flow":.32,"resolve":.65}
+    dur=durations[kind]
+    rng=random.Random(8461+variant)
+    base={"wake":145,"tick":640,"barrel":180,"grid":410,"record":290,"motor":110,"cargo":95,"flow":370,"resolve":240}[kind]
+    freq=base*(1+(.04*(variant%5-2)))
+    data=array.array("h")
+    low=0.0
+    for n in range(round(rate*dur)):
+        t=n/rate
+        attack=min(1,t/.006)
+        tail=min(1,max(0,(dur-t)/.035))
+        noise=rng.uniform(-1,1)
+        low=.89*low+.11*noise
+        phase=2*math.pi*freq*(t+(.18 if kind in ("flow","grid") else -.20)*t*t/dur)
+        tone=math.sin(phase)+.22*math.sin(phase*2.01)
+        decay=math.exp(-t/(dur*.27))
+        if kind in ("wake","record"):
+            y=(.65*low+.14*noise+.12*tone)*math.exp(-t/(dur*.54))
+        elif kind=="motor":
+            y=(.33*tone+.32*low)*math.exp(-t/(dur*.65))
+        elif kind in ("cargo","barrel"):
+            y=(.48*tone+.38*low+.1*noise)*decay
+        elif kind=="resolve":
+            y=(.40*tone+.18*math.sin(phase*1.5))*math.exp(-t/(dur*.45))
+        else:
+            y=(.48*tone+.08*noise)*decay
+        data.append(round(32767*max(-.9,min(.9,y*attack*tail))))
+    with wave.open(str(path),"wb") as w:
+        w.setnchannels(1);w.setsampwidth(2);w.setframerate(rate);w.writeframes(data.tobytes())
+    return dur
+
+def add_event_audio(plan,shots):
+    # Fractions are relative to the actual measured shot lengths, not fixed 60s guesses.
+    # S03 entry waves and S07 moving beads use the same normalized timing as draft_world.mjs.
+    cue_sets=[
+        [(0.08,"wake","bow wake begins"),(.50,"wake","wake streams aft")],
+        [(.08,"tick","first route vessel"),(.30,"tick","route marker passes"),(.55,"tick","next route vessel"),(.80,"tick","vessels continue")],
+        [(.15,"barrel","first group of oil units lands"),(.24,"barrel","second group lands"),(.36,"barrel","last group lands"),(.53,"grid","trade mosaic starts"),(.65,"grid","trade rows appear"),(.77,"grid","highlighted share wave"),(.89,"grid","second share wave")],
+        [(.10,"wake","LNG carrier advances"),(.58,"wake","water trails behind carrier")],
+        [(.12,"record","record cards shift"),(.48,"record","record emphasis"),(.80,"tick","record detail")],
+        [(.10,"motor","crane trolley starts"),(.48,"motor","cargo lowers"),(.80,"cargo","cargo reaches terminal position")],
+        [(.08,"flow","pipeline beads enter"),(.30,"flow","flow crosses bend"),(.53,"flow","second pulse enters"),(.76,"tick","valve turns")],
+        [(.10,"flow","network arcs rotate"),(.42,"flow","network links sweep"),(.76,"resolve","closing globe resolves")]
+    ]
+    folder=P/"audio/sfx/v8";folder.mkdir(parents=True,exist_ok=True)
+    rows=["# V8 picture event audit","Original synthesized editorial cues; no claim of recorded maritime or industrial audio.","","| Time (s) | Picture event | Sound |","|---:|---|---|"]
+    layers=[]
+    for shot,cues in zip(shots,cue_sets):
+        start=shot["start"]/24; end=shot["end"]/24
+        for frac,kind,event in cues:
+            idx=len(layers)+1
+            rel=f"audio/sfx/v8/{idx:02}_{kind}.wav"
+            length=event_stem(P/rel,kind,idx)
+            at=round(min(end-length-.02,start+(end-start)*frac),3)
+            gain=-16 if kind in ("wake","motor") else -12 if kind in ("cargo","barrel","resolve") else -15
+            layers.append(dict(file=rel,at=at,bus="sfx",gain_db=gain,pan=round((idx%3-1)*.18,2)))
+            rows.append(f"| {at:.3f} | {event} | {rel} |")
+    assert len(layers)>=15 and all((P/l["file"]).stat().st_size>1000 for l in layers)
+    plan["layers"]=[l for l in plan["layers"] if not l.get("file","").startswith("audio/sfx/v8/")]+layers
+    rows+=["",f"events {len(layers)} · sounded {len(layers)} · silent by choice 0"]
+    (P/"review/sound-audit.md").write_text("\n".join(rows)+"\n",encoding="utf-8")
+    print(f"V8: {len(layers)} distinct event stems added to native mix",flush=True)
+    return plan
+
 def main():
     # Reuse V7's measured narration and approved code music, not V7's picture.
     run(sys.executable,ROOT/"studio/prepare_hormuz.py",cwd=ROOT)
@@ -55,9 +123,8 @@ def main():
         shots.append(dict(id=f"S{i+1:02}",start=a,end=b,location=locations[i],description=actions[i],action=actions[i],reads=[dict(t=[0,d],read=actions[i])],camera=dict(size=["MS","WS","MS","CU","WS","MS","WS","CU"][i],lens_mm=35,move=dict(type="orbit",line=f"orbit, {d:.3f} s, slow inertia, toward subject",moving_at_start=True)),action_from_frame_1=True,text_on_screen=items))
     (P/"shots.json").write_text(json.dumps(dict(title="Hormuz V8",fps=24,width=1080,height=1920,duration_frames=1440,look="cinematic-realistic",shots=shots),indent=2))
     state=(SRC/"STATE.md").read_text()
-    (P/"STATE.md").write_text("# State: Hormuz V8 (Film mode)\n\n**Purpose:** cinematic\n**Format:** 60 s, 9:16, 1080x1920, 24 fps\n**Music:** code (user)\n**Sound identity:** synthetic by choice, provisional original score and measured narration from V7.\n**Phase:** draft, not final\n\n"+state)
-    # Existing code score contains diagram effects, reused provisionally. Not a newly audited final mix.
-    shutil.copyfile(Q/"review/sound-audit.md",P/"review/sound-audit.md")
+    (P/"STATE.md").write_text("# State: Hormuz V8 (Film mode)\n\n**Purpose:** cinematic\n**Format:** 60 s, 9:16, 1080x1920, 24 fps\n**Music:** code (user)\n**Sound identity:** synthetic by choice: original editorial event cues, original score and measured narration from V7.\n**Phase:** draft, not final\n\n"+state)
+    # Rebuild the event audit from the actual V8 picture rather than copying V7.
     run(sys.executable,"tools/validate_shots.py","shots.json")
     (P/"review/stills").mkdir(exist_ok=True)
     (P/"renders/shots").mkdir(exist_ok=True)
@@ -72,7 +139,8 @@ def main():
         png=list(out.glob("*.png"));assert len(png)==1,png
         shutil.copyfile(png[0],P/"review/stills"/f"{s['id']}.png")
     # Native animatic and native audio mixer.
-    plan=json.loads((P/"audio/mix.json").read_text())
+    plan=add_event_audio(json.loads((P/"audio/mix.json").read_text()),shots)
+    (P/"audio/mix.json").write_text(json.dumps(plan,indent=2))
     dialogue=dict(plan,out="audio/temp_vo.wav",layers=[x for x in plan["layers"] if x.get("bus")=="dialogue"])
     (P/"audio/temp_vo.json").write_text(json.dumps(dialogue))
     run(sys.executable,"tools/mix.py","audio/temp_vo.json")
