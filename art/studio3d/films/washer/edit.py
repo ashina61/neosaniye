@@ -1,10 +1,5 @@
-"""Lettering, sound and final file. usage: edit.py FRAMES_DIR OUT.mp4 ANCHORS.json NARRATION.wav [step]"""
-import json, pathlib, subprocess, sys
-from concurrent.futures import ProcessPoolExecutor
-HERE = pathlib.Path(__file__).resolve().parent; sys.path[:0] = [str(HERE), str(HERE.parents[1])]
-import numpy as np
-from PIL import Image
-import overlay as o, scene as sc, sound
+"""On-screen words. One card per beat: tag, title, explanation, part label."""
+import overlay as o, scene as sc
 S = {n: (a/24, (a+k)/24) for n, a, k in sc.SHOTS}; TOTAL = sc.F0[-1]/24
 
 
@@ -36,27 +31,3 @@ CARDS = [
     card('calm', 'BALANCED', 'Over 1,000 turns', 'a minute, and hardly a shake.', o.TEAL, None, t1=S['calm'][0]+3.4),
     card('calm', 'BALANCED', 'Over 1,000 turns', 'a minute, and hardly a shake.', o.TEAL, 'Barely moves', 'glass', t0=S['calm'][0]+3.4, still=True),
 ]
-
-
-def one(a):
-    f, src, scale, anch = a
-    im = Image.open(src).convert('RGB')
-    if im.size != (1080, 1920): im = im.resize((1080, 1920), Image.LANCZOS)
-    out = o.frame(np.asarray(im), f/24, TOTAL, CARDS, anch); return out.tobytes()
-
-
-def main():
-    frames, out, anchors, voice = pathlib.Path(sys.argv[1]), sys.argv[2], json.load(open(sys.argv[3])), sys.argv[4]
-    step = int(sys.argv[5]) if len(sys.argv) > 5 else 1; n = sc.F0[-1]
-    sound.mix(voice, out+'.wav', S, TOTAL)
-    todo = [(f, frames/f'{f:05d}.png', 1, anchors[str(f)]) for f in range(0, n, step)]
-    miss = [f for f, p, *_ in todo if not p.exists()]; assert not miss, f'missing frames {miss[:10]} ({len(miss)})'
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', str(24/step), '-i', '-', '-i', out+'.wav',
-                          '-c:v', 'libx264', '-preset', 'slow', '-crf', '16' if step == 1 else '21', '-pix_fmt', 'yuv420p', '-r', '24', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-                          '-vf', 'scale=out_color_matrix=bt709', '-c:a', 'aac', '-b:a', '224k', '-t', f'{TOTAL:.4f}', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
-    with ProcessPoolExecutor(4) as ex:
-        for b in ex.map(one, todo, chunksize=4): p.stdin.write(b)
-    p.stdin.close(); assert p.wait() == 0; pathlib.Path(out+'.wav').unlink(); print('wrote', out)
-
-
-if __name__ == '__main__': main()

@@ -2,6 +2,10 @@
 
 The channel owner authorized automatic publication for these new English Shorts at 20:00 Europe/Istanbul. This replaces individual approval for this series. The old queue, art-* approvals and other channels are separate. Work from origin/neosaniye/shorts-35-45. Keep main untouched. Use the Istanbul date, one slug ns-en-YYYY-MM-DD, one topic per day. Check prior dated folders, the remote slot tag and recent workflow runs before starting. Never publish the same topic or file twice.
 
+## Draw
+
+Drawings come from the 3D kit in art/studio3d. Read art/studio3d/GUIDE.md first and pass its gate before the full render. The flat front-on cutaway used up to 1 January 2027 is retired.
+
 ## Produce
 
 Use the upstream CineCode skill in /workspace/neosaniye-tooling/cinecode (or install with neosaniye_cinecode/install_skill.py if absent). Use a fresh project, not a prior episode. The engine-en project and art/example assets show the logo and pacing. Draw original topic-specific animation. Do not reuse the engine script as a generic template. Use short English on-screen explanations with a clear causal payoff. Check sources and rights. Only use original or licensed assets. Avoid copying music. Aim for 40 seconds, 1080x1920, 24 fps. Render a draft and review stills, motion, voice pronunciation, sync and legibility. Revise problems before delivery.

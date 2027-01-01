@@ -1,34 +1,10 @@
-"""All effects are synthesized here: no samples, no music, nothing to license."""
-import subprocess, wave
+"""Cue sheet: what each shot sounds like. S[shot] = (start, end) in seconds."""
 import numpy as np
-R = 48000; rng = np.random.default_rng(7)
+from foley import Track, clank, hp, lp, thump, tick, whoosh
 
 
-def lp(x, fc):                                   # 2-pole-ish FFT filter
-    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1/R); return np.fft.irfft(X/(1+(f/fc)**4)**.5, len(x))
-def hp(x, fc):
-    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1/R); return np.fft.irfft(X*((f/fc)**2/(1+(f/fc)**4)**.5), len(x))
-def env(n, a, d): t = np.arange(n)/R; return np.minimum(1, t/a)*np.exp(-t/d)
-def thump(f=62, d=.11, n=.35):
-    k = int(n*R); t = np.arange(k)/R; return np.sin(2*np.pi*(f*t+14*np.exp(-t/.02)*.02*f/10))*env(k, .002, d)+.25*lp(rng.normal(size=k), 500)*env(k, .001, .03)
-def clank(fs=(820, 1370, 2210), d=.07, n=.4):
-    k = int(n*R); t = np.arange(k)/R; return sum(np.sin(2*np.pi*f*t+i)*np.exp(-t/(d/(1+i*.6))) for i, f in enumerate(fs))/len(fs)*np.minimum(1, t/.001)
-def whoosh(n=.7, lo=300, hi=2600):
-    k = int(n*R); x = rng.normal(size=k); e = np.sin(np.pi*np.linspace(0, 1, k))**2; return (lp(x, hi)-lp(x, lo))*e
-def tick(f=1900): return clank((f, f*2.4), .012, .08)
-
-
-def mix(voice, out, S, total):
-    N = int(total*R); fx = np.zeros(N); t = np.arange(N)/R
-    def put(x, at, g):
-        i = int(at*R); j = min(N, i+len(x))
-        if 0 <= i < N: fx[i:j] += x[:j-i]*g
-    def gate(a, b, fi=.05, fo=.08): return np.clip((t-a)/fi, 0, 1)*np.clip((b-t)/fo, 0, 1)
-    def motor(a, b, r0, r1, g, ramp=1.):             # hum whose pitch follows drum speed
-        k = np.clip((t-a)/max(.01, ramp), 0, 1); f = r0+(r1-r0)*k*k*(3-2*k); ph = 2*np.pi*np.cumsum(f)/R
-        x = np.sin(ph)+.5*np.sin(2*ph+.4)+.22*np.sin(5*ph)+.12*np.sin(11*ph)
-        return x*gate(a, b)*g
-    noise = lp(rng.normal(size=N), 420); noise /= noise.std()
+def cues(S, total):
+    k_ = Track(total); t, fx, noise, put, gate, motor = k_.t, k_.fx, k_.noise, k_.put, k_.gate, k_.motor
     a, b = S['walk']
     fx += motor(a, b, 88, 96, .05)+noise*gate(a, b)*.03*(1+.7*np.sin(2*np.pi*5.3*t))
     for i, u in enumerate(np.arange(a+.05, b-.1, 1/5.3)):
@@ -60,17 +36,4 @@ def mix(voice, out, S, total):
     a, b = S['even']; fx += motor(a, b, 74, 190, .035, 1.8); put(clank((880, 1320, 1760), .3, .9), a+1.0, .05)
     a, b = S['calm']; fx += (motor(a, b+1, 190, 205, .032, 1)+hp(noise, 250)*gate(a, b+1)*.010)*np.clip((b-t)/.5, 0, 1)
     put(clank((2650, 3900, 5200), .16, .7), b-1.05, .030)
-    raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', voice, '-f', 'f32le', '-ac', '1', '-ar', str(R), '-'])
-    v = np.frombuffer(raw, 'f4').astype('f8'); v = np.pad(v, (0, max(0, N-len(v))))[:N]
-    e = lp(np.abs(v), 6); duck = 1-.42*np.clip(e/.06, 0, 1)     # speech always wins
-    v = hp(v, 75); v = np.tanh(v*1.9/np.abs(v).max())*.8
-    m = v+fx*duck*.95
-    p = pathlib_tmp = out+'.pre.wav'; write(p, m)
-    import json, re, os
-    j = subprocess.run(['ffmpeg', '-hide_banner', '-i', p, '-af', 'loudnorm=I=-14.2:TP=-1.3:LRA=7:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
-    d = json.loads(j[j.rindex('{'):])
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', p, '-af', f"loudnorm=I=-14.2:TP=-1.3:LRA=7:measured_I={d['input_i']}:measured_TP={d['input_tp']}:measured_LRA={d['input_lra']}:measured_thresh={d['input_thresh']}:offset={d['target_offset']}:linear=true", '-ar', '48000', '-ac', '2', out], check=True); os.unlink(p)
-
-
-def write(p, x):
-    w = wave.open(p, 'wb'); w.setparams((1, 2, R, 0, 'NONE', 'NONE')); w.writeframes((np.clip(x, -1, 1)*32767).astype('<i2').tobytes()); w.close()
+    return fx

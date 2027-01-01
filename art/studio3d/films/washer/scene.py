@@ -1,10 +1,7 @@
-"""How Does a Washing Machine Stay Balanced? thirteen shots on the ns3d kit.
+"""How Does a Washing Machine Stay Balanced? Thirteen shots on the ns3d kit.
 
-  python scene.py plan                      shot table (start, length)
-  python scene.py anchors OUT.json          label anchor pixels for every frame
-  python scene.py render OUT A B [scale samples step]   global frames A..B
-"""
-import json, math, os, pathlib, sys
+run.py calls build(shot, frames, ...) and needs SHOTS, F0 and FPS from here."""
+import json, math, pathlib, sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 FPS = 24
@@ -171,31 +168,3 @@ def build(name, N, samples=24, scale=1., res=None):
         if cloth_at: w.set_cloth(cloth_at(f))
         bpy.context.view_layer.update()
     return s, at, (lambda: n.project({k: v() for k, v in A.items()}))
-
-
-def main():
-    cmd = sys.argv[1]
-    if cmd == 'plan':
-        for nme, a, k in SHOTS: print(f'{nme:8s} {a:5d} {k:4d} {a/FPS:6.2f}s {k/FPS:5.2f}s')
-        print('total', F0[-1], F0[-1]/FPS); return
-    if cmd == 'anchors':
-        out = {}
-        for nme, a, k in SHOTS:
-            s, at, an = build(nme, k)
-            for f in range(1, k+1): at(f); out[a+f-1] = an()
-        json.dump(out, open(sys.argv[2], 'w')); return
-    out, a, b = pathlib.Path(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
-    scale = float(sys.argv[5]) if len(sys.argv) > 5 else 1; smp = int(sys.argv[6]) if len(sys.argv) > 6 else 24
-    step = int(sys.argv[7]) if len(sys.argv) > 7 else 1
-    import bpy, time; out.mkdir(parents=True, exist_ok=True)
-    for nme, a0, k in SHOTS:
-        fr = [f for f in range(a0, a0+k) if a <= f <= b and f % step == 0 and not (out/f'{f:05d}.png').exists()]
-        if not fr: continue
-        s, at, _ = build(nme, k, smp, scale)
-        s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGB'; s.render.image_settings.compression = 30
-        for f in fr:
-            t = time.time(); at(f-a0+1); s.render.filepath = str(out/f'{f:05d}.png')
-            bpy.ops.render.render(write_still=True); print('FRAME', f, nme, round(time.time()-t, 1), flush=True)
-
-
-if __name__ == '__main__': main()
