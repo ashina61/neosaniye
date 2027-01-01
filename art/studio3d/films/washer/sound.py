@@ -3,6 +3,11 @@ import numpy as np
 from foley import Track, clank, hp, lp, thump, tick, whoosh
 
 
+def mood(S):
+    """How the music follows the story."""
+    return [(0, 'curious'), (S['bunch'][0], 'tense'), (S['spring'][0], 'hope'), (S['even'][0], 'calm')]
+
+
 def cues(S, total):
     k_ = Track(total); t, fx, noise, put, gate, motor = k_.t, k_.fx, k_.noise, k_.put, k_.gate, k_.motor
     a, b = S['walk']
