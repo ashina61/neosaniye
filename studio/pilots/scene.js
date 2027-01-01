@@ -158,6 +158,36 @@ function illustrate(g,k,t){
    oval(x,y,135,'#ffbc4633');oval(x,y,91,f>.65?'#ff8745':gold)
  }else{
    let a=t*TAU/6.25
+   if(i===5){
+     // Rotate the camera with the Earth-Moon line: the marked lunar face
+     // stays inward even as the pair moves relative to the distant stars.
+     g.translate(0,60*sin(PI*k))
+     g.scale(1+.13*k,1+.13*k)
+     oval(-240,0,180,'#226cbb')
+     oval(-284,-25,92,'#259f88',62);oval(-178,55,52,'#1d6b64',75)
+     oval(250,0,138,white)
+     oval(291,-42,33,'#baaab1');oval(302,48,19,'#baaab1')
+     oval(123,0,24,red)
+     arrow(86,0,-42,0,red)
+     label('EARTH',242,37,blue,-240)
+     label('NEAR SIDE',242,37,gold,250)
+   }else if(i===6){
+     // An inertial close-up isolates the Moon's rotation, with stationary
+     // reference ticks and a rotating surface marker. No extra orbital turn.
+     g.beginPath();g.arc(0,0,342,0,TAU)
+     g.strokeStyle='#bca4e999';g.lineWidth=14;g.stroke()
+     for(let h=0;h<12;h++){
+       let b=h*TAU/12
+       line(310*cos(b),310*sin(b),335*cos(b),335*sin(b),h%3?white:gold,h%3?6:12)
+     }
+     g.save();g.rotate(a)
+     oval(0,0,220,white)
+     oval(72,-77,57,'#baaab1');oval(93,69,34,'#baaab1')
+     oval(-190,0,28,red)
+     line(0,0,-162,0,'#a65c61',12)
+     g.restore()
+     label('ROTATION',440,44,gold,0)
+   }else{
    if(i===0||i===9){
      const close=i===0?1.3-.3*k:1+.28*k
      g.scale(close,close)
@@ -170,20 +200,15 @@ function illustrate(g,k,t){
      g.arc(0,0,310,episode.cuts[3]*TAU/6.25,a)
      g.closePath();fill('#ffdc77aa')
    }
-   if(i===5||i===8){
-     g.translate(i===5?40:-40,0);g.scale(.94,.94)
-     if(i===5){
-       g.save();g.rotate(a)
-       line(0,0,310,0,'#ffd066',22)
-       g.restore()
-     }
+   if(i===8){
+     g.translate(-40,0);g.scale(.94,.94)
    }
    if(i===1||i===2){
      g.beginPath();g.arc(0,0,390,0,TAU);g.clip()
      g.scale(1.85,1.85)
      g.translate(-270*cos(a),-270*sin(a))
    }
-   if(i===6||i===7){
+   if(i===7){
      g.beginPath();g.arc(0,0,308,0,TAU)
      g.strokeStyle='#cda2fe88';g.lineWidth=34;g.stroke()
      for(let h=0;h<4;h++){
@@ -198,6 +223,7 @@ function illustrate(g,k,t){
    oval(31,-32,23,'#baaab1');oval(35,28,14,'#baaab1')
    oval(-56,0,19,red)
    if(i>=5)arrow(-92,0,-182,0,red)
+   }
  }
  g.restore()
  label(episode.format==='A'?'WHAT IF  /  MODEL':episode.format==='B'?'TEST BENCH  /  MODEL':'AFTER HOURS  /  MODEL',236,34,blue)
