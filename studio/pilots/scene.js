@@ -49,6 +49,12 @@ function illustrate(g,k,t){
  g.scale(zoom,zoom)
  if(id==='orbit'){
    let a=t*TAU/7.7-PI/2,x=350*cos(a),y=350*sin(a)
+   // Start close on the falling donut, pull out to reveal the whole orbit.
+   if(i===0){
+     const focus=1-k
+     g.translate(-x*focus,-y*focus)
+     g.scale(1+.63*focus,1+.63*focus)
+   }
    g.beginPath();g.arc(0,0,350,0,TAU);g.strokeStyle='#88cfff77';g.lineWidth=4;g.stroke()
    oval(0,0,225,blue);oval(0,0,216,'#2575e2')
    g.save();g.clip();g.rotate(t*.15)
@@ -59,6 +65,16 @@ function illustrate(g,k,t){
    oval(x,y,69,gold);oval(x,y-9,65,'#fb83b1');oval(x,y-9,22,'#111835')
    for(let j=0;j<11;j++)oval(x+44*cos(j*4),y-9+44*sin(j*4),6,j%2?white:blue)
  }else if(id==='feather'){
+   if(i===0){
+     const fall=.3+.7*k
+     g.scale(1.42,1.42)
+     g.translate(0,.45*(300-530*fall**2))
+     for(const x of [-190,190]){
+       const y=-300+530*fall**2
+       line(x,-284,x,y,'#ffcf7d88',16)
+       for(let j=0;j<5;j++)oval(x-94,-302+117*j,8,white)
+     }
+   }
    if(i===1||i===2){
      g.translate((i===1?1:-1)*310,520)
      g.scale(1.8,1.8)
@@ -75,7 +91,7 @@ function illustrate(g,k,t){
    if(i===3)line(-332,-230,310,-230,blue,5)
    if(i===5||i===6)for(let j=0;j<7;j++)oval(-290+j*94,170-k*280,7,'#fff8')
    if(i===8)for(let x of [-190,190])oval(x,300,55+80*k,'#ffbd4566',10)
-   let p=i===0?k:i<4?0:Math.min(1,(t-episode.cuts[4])/(episode.cuts[8]-episode.cuts[4])),y=-300+530*Math.min(1,p)**2+(i===1||i===2?60*cos(k*PI):0)
+   let p=i===0 ? .3+.7*k : i<4?0:Math.min(1,(t-episode.cuts[4])/(episode.cuts[8]-episode.cuts[4])),y=-300+530*Math.min(1,p)**2+(i===1||i===2?60*cos(k*PI):0)
    oval(0,585,920,'#403d54',285)
    for(let j=1;j<8;j++)oval(j*143-560,340+j%3*38,54,'#28263a',12)
    line(-190,y-90,-190,y+70,gold,38);line(-265,y-72,-115,y-72,white,62)
@@ -148,13 +164,28 @@ function illustrate(g,k,t){
      g.translate(-170*(close-1)*cos(a),-170*(close-1)*sin(a))
    }
    if(i===3||i===4){g.scale(.78,.78);g.translate(i===3?-102:105,35)}
-   if(i===5||i===8){g.translate(i===5?40:-40,0);g.scale(.94,.94)}
+   if(i===4){
+     // Show the path swept out since the start of the orbital view.
+     g.beginPath();g.moveTo(0,0)
+     g.arc(0,0,310,episode.cuts[3]*TAU/6.25,a)
+     g.closePath();fill('#ffdc77aa')
+   }
+   if(i===5||i===8){
+     g.translate(i===5?40:-40,0);g.scale(.94,.94)
+     if(i===5){
+       g.save();g.rotate(a)
+       line(0,0,310,0,'#ffd066',22)
+       g.restore()
+     }
+   }
    if(i===1||i===2){
      g.beginPath();g.arc(0,0,390,0,TAU);g.clip()
      g.scale(1.85,1.85)
      g.translate(-270*cos(a),-270*sin(a))
    }
    if(i===6||i===7){
+     g.beginPath();g.arc(0,0,308,0,TAU)
+     g.strokeStyle='#cda2fe88';g.lineWidth=34;g.stroke()
      for(let h=0;h<4;h++){
        oval(310*cos(h*PI/2),310*sin(h*PI/2),49,'#fff4')
        oval(279*cos(h*PI/2),279*sin(h*PI/2),12,red)
@@ -171,7 +202,7 @@ function illustrate(g,k,t){
  g.restore()
  label(episode.format==='A'?'WHAT IF  /  MODEL':episode.format==='B'?'TEST BENCH  /  MODEL':'AFTER HOURS  /  MODEL',236,34,blue)
  label(episode.labels[i],344,68,gold)
- if(['sky','moon','feather'].includes(id)){g.fillStyle='#080e22bb';g.fillRect(0,1320,1080,340)}
+ if(['sky','moon','feather'].includes(id)||(id==='orbit'&&i===0)){g.fillStyle='#080e22bb';g.fillRect(0,1320,1080,340)}
  let words=beats[i].split(' '),m=Math.ceil(words.length/2)
  label(words.slice(0,m).join(' '),words.length===1?1470:1430,65)
  if(words.length>1)label(words.slice(m).join(' '),1510,65)
