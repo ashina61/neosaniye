@@ -1,14 +1,7 @@
 name: Publish a production
 
-# Uploads a video that was produced by hand, through OpenMontage's own pipeline,
-# and committed under productions/<slug>/. Nothing is generated here: no model
-# runs in this job, and no model-written code is executed. The runner holds the
-# upload tokens, so the only thing it is trusted to do is move a finished file
-# that a human has already watched.
-#
-# There is no schedule. It runs when you start it, and upload defaults to none
-# so you can exercise the chain without posting anything.
-
+# Only ns-en-YYYY-MM-DD slots use YouTube scheduled publication.
+# All other productions use the existing manual path.
 on:
   workflow_dispatch:
     inputs:
