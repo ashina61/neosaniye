@@ -246,7 +246,7 @@ class Door:
         trim = n.material('trim', (.43, .41, .36), .5, noise=2, vary=.1, bump=(6, .06)); x = w.EDGE+.22
         n.rbox('stop', (1.3, 7, 90), (x+.65, 4.4, 0), trim, .12); n.rbox('case', (5.2, 1.5, 90), (x+2.9, .1, 0), trim, .3, seg=5); n.rbox('bead', (.9, 1.0, 90), (x+4.9, -.7, 0), trim, .35, seg=5)
         wall = n.material('wall', (.05, .075, .085), .85, noise=2.5, vary=.35, bump=(4, .6)); n.rbox('wallr', (40, 2, 90), (x+25, .8, 0), wall, .05)
-        n.rbox('hallback', (90, 1, 90), (20, 46, 0), n.material('hallp', (.55, .34, .17), .8, noise=.5, vary=.15), .05); n.rbox('rail', (90, 1, 1.4), (20, 45, -14), trim, .2)
+        n.rbox('hallback', (90, 1, 90), (20, 46, 0), n.material('hallp', (1, .50, .20), .8, emit=.55), .05); n.rbox('rail', (90, 1, 1.4), (20, 45, -14), trim, .2)
         g2 = n.empty('pic', None, (17.5, 45, 3)); n.rbox('pf', (8, .8, 11), (0, 0, 0), M['dark'], .2, g2); n.rbox('pp', (6, .3, 9), (0, -.5, 0), n.material('pp', (.7, .5, .25), .7), .1, g2)
         w.strike = n.rbox('strike', (.08, 2.6, 4.4), (x+.0, 4.1, 1.65), M['chrome'], .03)
         w.bolt = n.rbox('deadbolt', (4, 1.5, 1.7), (w.EDGE-.9, 3.8, 1.65), M['brass'], .09, g)

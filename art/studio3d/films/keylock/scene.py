@@ -48,7 +48,7 @@ def build(name, N, samples=24, scale=1., res=None):
             else:
                 tw = ease((t-.55)/.7); d.lock.plug.rotation_euler = (0, pi/2*tw, 0); n.key(d.lock.plug, f, 'rotation_euler')
                 d.bolt.location.x = d.EDGE-.9-2.1*tw; n.key(d.bolt, f, 'location')
-                sw = ease((t-1.65)/2.2); d.swing(f, .15*sw); hall.data.energy = 16000*sw; hall.data.keyframe_insert('energy', frame=f)
+                sw = ease((t-1.65)/2.2); d.swing(f, .19*sw); hall.data.energy = 16000*sw; hall.data.keyframe_insert('energy', frame=f)
         c = n.Cam(.5)
         if not home:
             c.path([(0, (-11.5, -19.5, 2.6), (1.2, -3.2, -1.9), 38), (sec, (-7.6, -15.6, 1.7), (.3, -2.0, -1.5), 42)], 1, N, focus=(0, -2.2, -.2), handheld=.02)
@@ -61,7 +61,7 @@ def build(name, N, samples=24, scale=1., res=None):
         for f in range(1, N+1):
             t = f/FPS; w.pose(f); k = ease((t-.5)/1.5)
             lid.root.location = (7.5*k*k, 1.2*k, -.5*k*k+1.1*sin(pi*k)); lid.root.rotation_euler = (0, .75*k, .5*k); n.key(lid.root, f, 'location', 'rotation_euler')
-        c = n.Cam(.55); c.path([(0, (10, -13.5, 4.6), (0, 2.0, .9), 62), (sec, (15.5, -4.5, 3.2), (0, 2.2, .85), 66)], 1, N, focus=(0, 1.6, 1))
+        c = n.Cam(.55); c.path([(0, (10, -13.5, 4.6), (0, 2.0, 1.15), 60), (sec, (15.5, -4.5, 3.2), (0, 2.2, 1.15), 62)], 1, N, focus=(0, 1.6, 1))
         A['plug'] = lambda: (.5, -.1, -.6)
 
     elif name == 'plug':
@@ -69,7 +69,7 @@ def build(name, N, samples=24, scale=1., res=None):
         for f in range(1, N+1):
             t = f/FPS; on = ease((t-.35)/.35)*(1-ease((t-2.35)/.3)); j = .035*abs(sin(t*7))*on
             w.pose(f, twist=j); cu.scale = (max(.001, on),)*3; cu.rotation_euler = (0, .25*sin(t*7)*on, 0); n.key(cu, f, 'scale', 'rotation_euler')
-        c = n.Cam(.5); c.path([(0, (11.5, -9.5, 3.4), (0, 1.15, .6), 63), (1.9, (12.5, -7.8, 3.3), (0, 1.5, .7), 66), (sec, (15, -1.2, 2.6), (0, 2.28, 1.0), 74)], 1, N, focus=(0, 1.8, 1))
+        c = n.Cam(.5); c.path([(0, (11.5, -9.5, 3.4), (0, 1.3, 1.05), 58), (1.9, (12.5, -7.8, 3.3), (0, 1.55, 1.1), 60), (sec, (15, -1.2, 2.6), (0, 2.28, 1.25), 64)], 1, N, focus=(0, 1.8, 1))
         A['plug'] = lambda: (.3, -.24, -.82); A['pins'] = lambda: (.22, Y[2], 1.25)
 
     elif name == 'springs':
@@ -80,7 +80,7 @@ def build(name, N, samples=24, scale=1., res=None):
                 u = t-.35-.34*i; x = 0 if u < 0 else min(1, (u/.11)**2); b = 0 if u < .11 else .09*math.exp(-9*(u-.11))*abs(sin(26*(u-.11)))
                 lift.append(m.ROOT[i]+.18+(m.REST-m.ROOT[i]-.18)*x+b)
             w.pose(f, lift=lift)
-        c = n.Cam(.32); c.path([(0, (8.6, -2.6, 3.5), (0, 1.5, 1.55), 76), (sec, (9.2, 3.6, 2.7), (0, 2.5, 1.35), 76)], 1, N, focus=(.2, 2.0, 1.4))
+        c = n.Cam(.32); c.path([(0, (9.6, -3.0, 3.5), (0, 1.75, 1.55), 66), (sec, (10.2, 3.9, 2.7), (0, 2.45, 1.5), 66)], 1, N, focus=(.2, 2.0, 1.4))
         A['spring'] = lambda: (.17, Y[1], 2.25); A['edge'] = lambda: (.2, Y[2], 1.0)
 
     elif name in ('jam', 'turn'):
@@ -96,8 +96,8 @@ def build(name, N, samples=24, scale=1., res=None):
                 o = w.top[2]; o.rotation_euler = (pi/2, .0, 0); o.location.x = .012*j; n.key(o, f, 'location')
             cu.scale = (max(.001, on),)*3; n.key(cu, f, 'scale', 'rotation_euler')
         c = n.Cam(.5)
-        if turn: c.path([(0, (-1.8, -12, 2.0), (0, yc, .78), 66), (sec, (1.4, -12.5, 1.6), (0, yc, .78), 66)], 1, N, focus=(0, yc, .6))
-        else: c.path([(0, (2.4, -12.2, 1.4), (0, yc, .82), 66), (sec, (1.6, -10.6, 1.6), (0, yc, .86), 66)], 1, N, focus=(0, yc, .8))
+        if turn: c.path([(0, (-1.8, -12, 2.0), (0, yc, 1.05), 60), (sec, (1.4, -12.5, 1.6), (0, yc, 1.05), 61)], 1, N, focus=(0, yc, .6))
+        else: c.path([(0, (2.4, -12.2, 1.4), (0, yc, 1.05), 59), (sec, (1.6, -11.4, 1.6), (0, yc, 1.08), 60)], 1, N, focus=(0, yc, .8))
         A['top'] = lambda: (.12, yc-.2, .98); A['plug'] = lambda: (-.62, yc-.05, .35)
 
     elif name in ('slide', 'valley', 'line', 'wrong'):
@@ -115,13 +115,13 @@ def build(name, N, samples=24, scale=1., res=None):
                 S = 0; q = ease((t-1.55)/.3); tw = .032*max(0, sin(t*9.5))**.5*q; laser(w, f, -.25, -.25+5.1*ease((t-.3)/.7))
             key.g.location = (0, -S, 0); n.key(key.g, f, 'location'); w.pose(f, S, twist=tw)
         if name == 'slide':
-            c = n.Cam(.5); c.path([(0, (15.5, -3.0, 2.9), (0, 1.15, .75), 58), (sec, (14.8, .6, 2.5), (0, 2.15, .8), 62)], 1, N, focus=(.1, 1.6, .6))
+            c = n.Cam(.5); c.path([(0, (15.5, -3.0, 2.9), (0, 1.3, 1.1), 55), (sec, (14.8, .6, 2.5), (0, 2.15, 1.15), 58)], 1, N, focus=(.1, 1.6, .6))
         elif name == 'valley':
             c = n.Cam(.28); c.path([(0, (7.6, -2.3, 1.55), (0, 1.75, .62), 80), (sec, (8.0, .4, 1.25), (0, 1.95, .62), 82)], 1, N, focus=(.15, 1.9, .5))
         elif name == 'line':
-            c = n.Cam(.5); c.path([(0, (12.4, 5.6, 2.3), (0, 2.25, 1.0), 72), (sec, (12.6, 2.4, 1.9), (0, 2.28, 1.0), 76)], 1, N, focus=(.2, 2.2, 1))
+            c = n.Cam(.5); c.path([(0, (12.4, 5.6, 2.3), (0, 2.25, 1.25), 62), (sec, (12.6, 2.4, 1.9), (0, 2.28, 1.25), 64)], 1, N, focus=(.2, 2.2, 1))
         else:
-            c = n.Cam(.36); c.path([(0, (10.6, -6.6, 3.6), (0, 1.7, .75), 72), (1.3, (8.8, -3.4, 2.7), (0, 1.62, .85), 76), (sec, (8.0, -2.6, 2.3), (0, 1.58, .88), 77)], 1, N, focus=(.2, Y[WRONG], .9))
+            c = n.Cam(.36); c.path([(0, (10.6, -6.6, 3.6), (0, 1.85, 1.3), 57), (1.3, (9.8, -3.9, 2.7), (0, 1.75, 1.5), 61), (sec, (9.3, -3.0, 2.3), (0, 1.72, 1.52), 61)], 1, N, focus=(.2, Y[WRONG], .9))
         A['key'] = lambda: at3(key.g, (.15, 2.2, -.45)); A['pins'] = lambda: (.2, Y[1], w.low[1].matrix_world.translation.z+.3)
         A['valley'] = lambda: at3(key.g, (.15, Y[1], m.ROOT[1]-.12)); A['split'] = lambda: (.26, (Y[3]+Y[4])/2, 1.0)
         A['bad'] = lambda: at3(w.plug, (.2, Y[WRONG], 1.14))
