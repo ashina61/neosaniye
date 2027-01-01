@@ -131,7 +131,14 @@ def upload(video: Path, meta: dict, dry_run: bool = False) -> str:
                 "Content-Length": str(len(block)),
                 "Content-Range": f"bytes {sent}-{end}/{size}"})
             if resp.status_code in (200, 201):
-                return resp.json()["id"]
+                result = resp.json()
+                expected = meta["status"].get("publishAt")
+                if expected:
+                    status = result.get("status", {})
+                    print("Uploaded video ID:", result["id"], flush=True)
+                    if status.get("privacyStatus") != "private" or status.get("publishAt") != expected:
+                        raise RuntimeError("Check scheduling in YouTube Studio before any retry")
+                return result["id"]
             if resp.status_code != 308:
                 raise RuntimeError(f"chunk {sent}-{end} rejected [{resp.status_code}]: {resp.text[:300]}")
             rng = resp.headers.get("Range")

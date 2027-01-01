@@ -74,19 +74,32 @@ jobs:
           # account: the wrong aspect ratio is not a Shorts upload, it is a
           # letterboxed embarrassment that cannot be edited after the fact.
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          ffprobe -v error -select_streams v:0 \
-            -show_entries stream=width,height,codec_name \
-            -show_entries format=duration -of default=noprint_wrappers=1 "$VIDEO"
-          W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$VIDEO")
-          H=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$VIDEO")
-          test "$W" = "1080" && test "$H" = "1920" || { echo "not 1080x1920: ${W}x${H}"; exit 1; }
-          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$VIDEO" \
-            | grep -q . || { echo "no audio track"; exit 1; }
-
           python bin/check-short.py "$DIR"
           python bin/check-copy.py "$DIR/spec.yaml"
 
+      - name: Schedule English Short
+        if: startsWith(inputs.slug, 'ns-en-')
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          DIR: ${{ steps.prod.outputs.dir }}
+          TARGET: ${{ inputs.upload }}
+        run: |
+          set -euo pipefail
+          python bin/schedule-short.py "$DIR" none
+          if [[ "$TARGET" == youtube ]]; then
+            git ls-remote --tags origin "refs/tags/slot/${DIR##*/}" > "$RUNNER_TEMP/existing-slot"
+            test ! -s "$RUNNER_TEMP/existing-slot" || { echo "Slot already claimed"; exit 1; }
+            git tag "slot/${DIR##*/}" "$GITHUB_SHA"
+            git push origin "refs/tags/slot/${DIR##*/}"
+            python bin/schedule-short.py "$DIR" youtube
+          elif [[ "$TARGET" != none ]]; then
+            exit 1
+          fi
+
       - name: Publish
+        if: "!startsWith(inputs.slug, 'ns-en-')"
         env:
           GITHUB_TOKEN:          ${{ secrets.GITHUB_TOKEN }}
           YOUTUBE_CLIENT_ID:     ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -103,9 +116,11 @@ jobs:
             --dest "videos/${{ inputs.slug }}"
 
       - name: Confirm requested destinations
+        if: "!startsWith(inputs.slug, 'ns-en-')"
         run: python bin/confirm-publish.py "videos/${{ inputs.slug }}/published.json" "${{ inputs.upload }}"
 
       - uses: actions/upload-artifact@v4
+        if: "!startsWith(inputs.slug, 'ns-en-')"
         with:
           name: bundle-${{ inputs.slug }}
           path: videos/${{ inputs.slug }}
