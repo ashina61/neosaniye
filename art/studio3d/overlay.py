@@ -66,6 +66,7 @@ def frame(rgb, t, total, cards, anchors):
             if an and p > 0:
                 ax, ay = min(1040, max(40, an[0])), min(1390, max(470, an[1])); side = c.get('side') or (100 if ax < 560 else 984)
                 pts = [(ax, ay), (side, ay), (side, 1404), (CX, 1404), (CX, 1440)]
+                if ay > 1290: pts = [(ax, ay), (ax, ay), (ax, 1404), (CX, 1404), (CX, 1440)]     # low part: go straight down
                 seg = [math.dist(pts[i], pts[i+1]) for i in range(4)]; left = sum(seg)*p
                 for i, s in enumerate(seg):
                     if left <= 0: break

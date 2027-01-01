@@ -43,15 +43,16 @@ def build(name, N, samples=24, scale=1., res=None):
         x = 0
         for f in range(1, N+1):
             t = f/FPS; k = .45+.55*min(1, t/1.2); ph = 2*pi*5.3*t
-            x = -.35+1.15*(t/sec)+.07*sin(ph*.5)*k
+            x = -1.15+2.35*n.ease(.12+.88*t/sec)+.08*sin(ph*.5)*k
             hop = abs(sin(ph*.5))*.085*k
             w.pose(f, drum=t*2*pi*2.3, dx=.24*sin(ph)*k, dz=.16*math.cos(ph)*k, root=(x, .05*sin(ph*.7), hop), yaw=.022*sin(ph*.5+1)*k-.05*(t/sec), tilt=.016*sin(ph)*k)
+            w.basket.location.x = max(5.35, x+5.0); n.key(w.basket, f, 'location')      # it ends up shoving the basket
             g = w.glass; g.location = (-1.5-.95*(t/sec)**1.4+.03*sin(ph*1.3), -1.6+.03*sin(ph), model.TOP+.29+.05*k*abs(sin(ph*.5+.6)))
             g.rotation_euler = (.03*sin(ph*1.1)*k, .05*sin(ph*.9)*k, t*.8); n.key(g, f, 'location', 'rotation_euler')
             w.water.rotation_euler = (pi/2+.16*sin(ph*.6), .15*sin(ph*.8)*k, 0); n.key(w.water, f, 'rotation_euler')
         for i, sx in enumerate((-2.9, 2.5)):              # tape marks where the feet started
-            n.rbox('tape', (.16, 1.2, .012), (sx-.35, -3.1, .008), n.glow('tape', (1, .5, .07), .6), 0)
-        c = n.Cam(5); c.path([(0, (-4.6, -21.5, 3.6), (.1, 0, 6.15), 40), (sec, (-3.6, -19.8, 4.3), (.45, 0, 6.1), 40)], 1, N, handheld=.03)
+            n.rbox('tape', (.16, 1.2, .012), (sx-1.15, -3.25, .008), n.glow('tape', (1, .5, .07), .6), 0)
+        c = n.Cam(5); c.path([(0, (-4.2, -22, 3.7), (.35, 0, 6.35), 40), (sec, (-3.8, -20.8, 4.0), (.45, 0, 6.3), 40)], 1, N, handheld=.03)
         A['door'] = lambda: w.root.matrix_world @ Vector((1.5, -3.4, 3.2))
 
     elif name == 'open':
@@ -59,10 +60,10 @@ def build(name, N, samples=24, scale=1., res=None):
         for f in range(1, N+1):
             t = f/FPS; k = n.ease((t-.55)/1.25); th = w.simth[min(len(w.simth)-1, 24+f)]
             w.pose(f, drum=float(th), dx=.05*sin(2*pi*1.3*t), dz=.03*sin(2*pi*1.7*t))
-            w.frontg.location = (1.5*k*k, -9*k, 1.0*k); w.frontg.rotation_euler = (-.5*k, .15*k, -.6*k)
+            w.frontg.location = (11*k*k, -5*k, .6*k); w.frontg.rotation_euler = (-.25*k, .12*k, -.9*k)
             n.key(w.frontg, f, 'location', 'rotation_euler')
             k2 = n.ease((t-.8)/1.2); w.sides[-1].location = (-11*k2, -2*k2, 0); n.key(w.sides[-1], f, 'location')
-        c = n.Cam(); c.path([(0, (-4.5, -23, 5.4), (0, 0, 4.9), 50), (2.0, (-10.5, -18.5, 7.2), (-.1, 0, 4.9), 50), (sec, (-11.6, -14.6, 7.6), (-.1, 0, 4.8), 50)], 1, N)
+        c = n.Cam(); c.path([(0, (-4.5, -23, 5.4), (0, 0, 5.4), 46), (2.0, (-10.5, -18.5, 7.2), (-.1, 0, 5.3), 48), (sec, (-11.6, -14.8, 7.6), (-.1, 0, 5.2), 49)], 1, N)
         cloth_at = lambda f: f
         A['drum'] = lambda: (-2.05, -.7, 4.6); A['tub'] = lambda: (.9, -2.35, 6.45); A['spring'] = lambda: (-2.8, -.1, 7.1)
 
@@ -84,8 +85,8 @@ def build(name, N, samples=24, scale=1., res=None):
             for f in range(1, N+1):
                 t = f/FPS; rps = 1.05; th += 2*pi*rps/FPS; on = n.ease((t-.5)/.5)
                 a = h-th; w.pose(f, drum=th, dx=.2*math.cos(a), dz=.2*sin(a), roll=.012*sin(th)); model.set_arrow(ar, f, 1.35*on)
-            c = n.Cam(); c.path([(0, (-3.4, -16.5, 5.2), (0, 0, 4.75), 54), (sec, (-1.2, -17.0, 4.9), (0, 0, 4.75), 54)], 1, N)
-            A['tub'] = lambda: w.tub.matrix_world @ Vector((2.69*math.cos(-.2), -1.77, 2.69*sin(-.2)))
+            c = n.Cam(); c.path([(0, (-3.4, -16.5, 5.2), (0, 0, 4.85), 51), (sec, (-1.2, -17.0, 4.9), (0, 0, 4.85), 51)], 1, N)
+            A['tub'] = lambda: w.tub.matrix_world @ Vector((2.69*math.cos(-.5), -1.77, 2.69*sin(-.5)))
         elif name == 'faster':
             ar = model.arrow('f', red, w.drum, .15); ar[0].location = (0, -2.15, 0); ar[0].rotation_euler = (0, -h, 0)
             for f in range(1, N+1):
@@ -129,7 +130,7 @@ def build(name, N, samples=24, scale=1., res=None):
         n.area('key', (7, 12, 11), (0, 0, 5), 5, 2000, warm); n.area('rim', (-7, 4, 11), (0, 0, 5), 3, 1000, cool); n.area('fill', (12, 8, 3), (0, 0, 4), 6, 500, (.6, .8, 1))
         for f in range(1, N+1):
             th += 2*pi*.75/FPS; w.pose(f, drum=th, dx=.07*math.cos(-th), dz=.07*sin(-th))
-        c = n.Cam(); c.path([(0, (10.5, 13.5, 4.0), (.1, 1.2, 4.05), 48), (sec, (6.8, 15.6, 5.2), (.2, 1.2, 4.0), 48)], 1, N)
+        c = n.Cam(); c.path([(0, (10.5, 13.5, 4.0), (.1, 1.2, 3.75), 45), (sec, (6.8, 15.6, 5.2), (.2, 1.2, 3.7), 45)], 1, N)
         A['motor'] = lambda: (.95, 2.3, 1.25); A['belt'] = lambda: (1.35, 2.5, 3.0)
 
     elif name == 'panel':
@@ -159,7 +160,7 @@ def build(name, N, samples=24, scale=1., res=None):
             t = f/FPS; th += math.radians(97); w.pose(f, drum=th, dx=.006*sin(f*2.1), dz=.006*sin(f*1.7))
             w.water.rotation_euler = (pi/2+.006*sin(f*1.9), .006*sin(f*1.3), 0); n.key(w.water, f, 'rotation_euler')
         s.render.motion_blur_shutter = .8; blursteps(5)
-        c = n.Cam(4); c.path([(0, (-.8, -13.5, 3.7), (.1, -3, 5.2), 46), (1.9, (-2.2, -15, 5.4), (0, -2, 6.2), 46), (sec-.9, (-5.2, -12.8, 10.2), (-.9, -1.6, 8.4), 46), (sec, (-5.3, -12.5, 10.25), (-.95, -1.6, 8.45), 46)], 1, N, handheld=.008)
+        c = n.Cam(4); c.path([(0, (-.8, -14, 3.9), (.1, -3, 6.2), 45), (1.9, (-2.2, -15, 5.6), (0, -2, 7.0), 46), (sec-.9, (-5.2, -12.8, 10.2), (-.9, -1.6, 8.4), 46), (sec, (-5.3, -12.5, 10.25), (-.95, -1.6, 8.45), 46)], 1, N, handheld=.008)
         A['glass'] = lambda: (-1.5, -1.6, model.TOP+1.3); A['door'] = lambda: (1.4, -3.3, 3.0)
 
     n.linear_keys()
