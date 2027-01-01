@@ -21,3 +21,9 @@ The old main branch is unchanged. Do not merge until tests and an actual draft h
 ## Provisional English draft
 
 After preparing the pilot and installing the tested local voice requirements, run `python3 studio/prepare_narration.py` from the repository root, then `python3 tools/make.py draft` from `productions/moon-phases`. The GitHub workflow does the same. The pinned CineCode kit remains unchanged; Kokoro is a local narration input, not a replacement renderer. The draft uses Michael provisionally and no music; final approval and listening are still required. A held draft is included with logs for diagnosis, never declared delivered.
+
+## Science and comedy pilot lab
+
+[Six English drafts, selection, source notes and QC](studio/pilots/README.md).
+Use `node studio/pilots/lab.mjs all list` to see the slate. The existing
+moon-phases pilot and documentary commands remain separate.

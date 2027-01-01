@@ -30,7 +30,7 @@ def stamp(t):
     s, ms = divmod(ms, 1000)
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
-def main():
+def main(duration_seconds=36, align=None):
     html = FILM / "film.html"
     if not html.is_file():
         raise SystemExit("Run studio/prepare_pilot.py first")
@@ -70,6 +70,7 @@ def main():
             captions.append({"text":phrase,"start":round(at,3),"end":round(at+d,3)})
             at += d+0.12
         idx += len(phrases)
+    cuts = align(cues, layers, captions) if align else None
     source = html.read_text(encoding="utf-8")
     for marker, replacement in [
         ("const VO = [];", "const VO = "+json.dumps(cues)+";"),
@@ -78,8 +79,14 @@ def main():
         if source.count(marker)!=1:
             raise RuntimeError(f"Expected exactly one marker: {marker}")
         source=source.replace(marker,replacement,1)
+    if cuts:
+        marker = "const SCENES = episode.beats"
+        if source.count(marker) != 1:
+            raise RuntimeError("Missing science timeline")
+        source = source.replace(marker, "episode.cuts = " + json.dumps(cuts) + ";\n" + marker)
+        (FILM/"audio/cuts.json").write_text(json.dumps(cuts))
     html.write_text(source,encoding="utf-8")
-    (FILM/"audio/mix.json").write_text(json.dumps({"duration":36,"out":"audio/mix.wav","layers":layers},indent=2),encoding="utf-8")
+    (FILM/"audio/mix.json").write_text(json.dumps({"duration":duration_seconds,"out":"audio/mix.wav","layers":layers},indent=2),encoding="utf-8")
     (FILM/"audio/narration-timing.json").write_text(json.dumps({"voice":VOICE,"approval":"provisional","cues":cues,"captions":captions},indent=2),encoding="utf-8")
     srt="\n\n".join(f"{i}\n{stamp(c['start'])} --> {stamp(c['end'])}\n{c['text']}" for i,c in enumerate(captions,1))
     (FILM/"English.srt").write_text(srt+"\n",encoding="utf-8")

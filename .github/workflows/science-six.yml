@@ -1,0 +1,79 @@
+name: Science pilot review
+on:
+  push:
+    branches: [studio/science-six]
+    paths: ['studio/pilots/**', '.github/workflows/science-six.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        id: [orbit, feather, wing, chute, sky, moon]
+    env:
+      CINECODE_NO_OPEN: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      REQUIRE_VOICE: "1"
+      OMP_NUM_THREADS: "2"
+      EP: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test studio/pilots/test.mjs
+      - run: python3 -m unittest discover -s studio/pilots
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg espeak-ng libsndfile1
+          node studio/pilots/lab.mjs "$EP" stills
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install -r studio/requirements-voice.txt
+          node studio/pilots/lab.mjs "$EP" voice
+      - run: node studio/pilots/lab.mjs "$EP" draft
+      - if: always()
+        run: node studio/pilots/lab.mjs "$EP" qc
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-${{ matrix.id }}
+          path: |
+            productions/science-*/renders/draft-v*.mp4
+            productions/science-*/review/
+            productions/science-*/logs/
+            productions/science-*/English.srt
+            productions/science-*/audio/narration-timing.json
+            productions/science-*/audio/cuts.json
+          retention-days: 7
+  bundle:
+    if: always()
+    needs: review
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: review-*
+          path: diagnostics
+      - name: Index review cuts without releasing them
+        shell: bash
+        run: |
+          cd diagnostics
+          echo 'HOLD. Diagnostic cuts only. Consult individual job results and native QC before review.' > READ-ME.txt
+          find . -name 'draft-v*.mp4' -type f -exec sha256sum {} + > SHA256SUMS
+          cat SHA256SUMS
+          test "$(wc -l <SHA256SUMS)" -eq 6
+      - uses: actions/upload-artifact@v4
+        with:
+          name: six-voiced-drafts-HOLD
+          path: diagnostics
+          retention-days: 30
