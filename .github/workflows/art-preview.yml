@@ -1,0 +1,27 @@
+name: NeoSaniye çizim önizlemesi
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'art/**'
+      - '.github/workflows/art-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender inkscape ffmpeg fonts-dejavu-core
+      - run: bash art/preview.sh art/gyro build/gyro
+      - run: bash art/check.sh build/gyro/preview.mp4 96
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gyro-preview
+          path: build/gyro/
+          if-no-files-found: error

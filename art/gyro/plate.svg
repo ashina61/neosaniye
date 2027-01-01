@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs>
+<radialGradient id="bg"><stop stop-color="#183951"/><stop offset="1" stop-color="#071528"/></radialGradient>
+<pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" stroke="#93cbea" opacity=".12" fill="none"/></pattern>
+</defs>
+<rect width="1080" height="1920" fill="url(#bg)"/><rect width="1080" height="1920" fill="url(#grid)"/>
+<g fill="none" stroke="#60dfcf" transform="translate(540 960)">
+<circle r="475" opacity=".45" stroke-width="2"/><circle r="458" stroke-width="14" stroke-dasharray="2 22" opacity=".55"/>
+<path d="M0 -495v42M0 495v-42M-495 0h42M495 0h-42" stroke-width="5"/>
+</g>
+<g font-family="DejaVu Sans" fill="#eef6ff">
+<text x="85" y="194" fill="#66e6d4" font-size="33" letter-spacing="7">NEOSANİYE   /   01</text>
+<text x="78" y="358" font-size="134" font-weight="bold">Jiroskop</text>
+<path d="M85 1550h96" stroke="#ff913b" stroke-width="12"/>
+<text x="85" y="1645" font-size="56">Üç eksende hareket</text>
+</g></svg>
