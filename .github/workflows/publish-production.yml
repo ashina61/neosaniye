@@ -83,6 +83,9 @@ jobs:
           ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$VIDEO" \
             | grep -q . || { echo "no audio track"; exit 1; }
 
+          python bin/check-short.py "$DIR"
+          python bin/check-copy.py "$DIR/spec.yaml"
+
       - name: Publish
         env:
           GITHUB_TOKEN:          ${{ secrets.GITHUB_TOKEN }}
@@ -98,6 +101,9 @@ jobs:
             --upload '${{ inputs.upload }}' \
             --privacy '${{ inputs.privacy }}' \
             --dest "videos/${{ inputs.slug }}"
+
+      - name: Confirm requested destinations
+        run: python bin/confirm-publish.py "videos/${{ inputs.slug }}/published.json" "${{ inputs.upload }}"
 
       - uses: actions/upload-artifact@v4
         with:
