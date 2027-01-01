@@ -288,8 +288,8 @@ class Wooden:
         teal = n.material('peg', (.02, .40, .37), .5, noise=6, vary=.2, bump=(18, .2))
         for x in w.PX:
             g = n.empty('peg', None, (x, .5, 0)); o = n.cyl('peg', .29, -.02, 1.9, teal, g, axis='Z', bevel=.05); o = n.cyl('cap', .34, 1.9, 2.2, teal, g, axis='Z', bevel=.07); w.pegs.append(g)
-        w.key = n.empty('wkey'); n.rbox('kbar', (9.4, .8, .3), (-2.9, .5, -.15), n.material('kw', (1, .42, .04), .55, noise=5, vary=.25, bump=(12, .3), stretch=(.1, 1, 1)), .1, w.key)
-        for x in w.PX: n.cyl('kpeg', .24, -.05, .62, n.material('kp', (1, .55, .1), .5), w.key, (x, .5, 0), axis='Z', bevel=.05)
+        w.key = n.empty('wkey'); n.rbox('kbar', (9.4, .8, .3), (-2.9, .5, -.15), n.material('kw', (.90, .86, .74), .5, noise=5, vary=.12, bump=(12, .3), stretch=(.1, 1, 1)), .1, w.key)
+        for x in w.PX: n.cyl('kpeg', .24, -.05, .62, n.material('kp', (.95, .90, .78), .5), w.key, (x, .5, 0), axis='Z', bevel=.05)
 
     def pose(w, f, kx, kz, slide):
         """kx: key distance still to go, kz: lift 0..1, slide: bolt travel"""

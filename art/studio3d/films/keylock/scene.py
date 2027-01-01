@@ -123,7 +123,7 @@ def build(name, N, samples=24, scale=1., res=None):
         else:
             c = n.Cam(.36); c.path([(0, (10.6, -6.6, 3.6), (0, 1.85, 1.3), 57), (1.3, (9.8, -3.9, 2.7), (0, 1.75, 1.5), 61), (sec, (9.3, -3.0, 2.3), (0, 1.72, 1.52), 61)], 1, N, focus=(.2, Y[WRONG], .9))
         A['key'] = lambda: at3(key.g, (.15, 2.2, -.45)); A['pins'] = lambda: (.2, Y[1], w.low[1].matrix_world.translation.z+.3)
-        A['valley'] = lambda: at3(key.g, (.15, Y[1], m.ROOT[1]-.12)); A['split'] = lambda: (.26, (Y[3]+Y[4])/2, 1.0)
+        A['valley'] = lambda: at3(key.g, (.15, Y[1], m.ROOT[1]-.05)); A['split'] = lambda: (.26, (Y[3]+Y[4])/2, 1.0)
         A['bad'] = lambda: at3(w.plug, (.2, Y[WRONG], 1.14))
 
     elif name == 'bolt':
