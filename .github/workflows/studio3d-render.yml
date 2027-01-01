@@ -50,3 +50,33 @@ jobs:
           path: out
           retention-days: 3
           if-no-files-found: error
+  plates:
+    # Joins the frames into one clean, unlettered video on a throwaway branch.
+    needs: frames
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: repo }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'frames-*', path: frames, merge-multiple: true }
+      - name: Encode and hand over
+        working-directory: repo
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          R=art/studio3d/render-request.json
+          FILM=$(jq -r .film $R); SHA=$(git rev-parse HEAD)
+          [[ "$FILM" =~ ^[a-z0-9_-]+$ ]]
+          mkdir -p ../out
+          (cd ../frames && ls *.png | sort) > ../out/frames.txt
+          sed "s|.*|file '$PWD/../frames/&'|" ../out/frames.txt > ../list.txt
+          ffmpeg -v error -r 24 -f concat -safe 0 -i ../list.txt -c:v libx264 -preset slow -crf 11 -pix_fmt yuv420p ../out/plates.mp4
+          jq --arg s "$SHA" '. + {source: $s}' $R > ../out/request.json
+          ls -la ../out; cd ../out
+          git init -q -b "render/$FILM"; git add .
+          git -c user.name='NeoSaniye Studio' -c user.email='noreply@anthropic.com' commit -qm "Rendered plates for $FILM"
+          git -C ../repo fetch -q ../out "render/$FILM:refs/heads/render-out"
+          git -C ../repo push -q -f origin "render-out:refs/heads/render/$FILM"

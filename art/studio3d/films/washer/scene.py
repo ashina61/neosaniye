@@ -41,6 +41,7 @@ def build(name, N, samples=24, scale=1., res=None):
 
     if name == 'walk':
         w = model.Washer(cloth=('lump', 149, True)); studio(2100, 1100, 160); drumlight(-2.1, 130, w.root); n.window_light((.4, 4.6, 13.2))
+        n.area('glasscard', (-10, -3, 11), (-1.5, -1.6, 9.6), 5, 140, (.75, .9, 1))   # gives the tumbler a bright edge
         for o, _, _ in w.cloths[1:]: o.hide_render = True        # the line says ONE towel
         x = 0
         for f in range(1, N+1):
@@ -53,7 +54,7 @@ def build(name, N, samples=24, scale=1., res=None):
             w.water.rotation_euler = (pi/2+.16*sin(ph*.6), .15*sin(ph*.8)*k, 0); n.key(w.water, f, 'rotation_euler')
         for i, sx in enumerate((-2.9, 2.5)):              # tape marks where the feet started
             n.rbox('tape', (.16, 1.2, .012), (sx-.35, -3.1, .008), n.glow('tape', (1, .5, .07), .6), 0)
-        c = n.Cam(5); c.path([(0, (-4.6, -20.5, 3.4), (.1, 0, 5.9), 44), (sec, (-3.6, -18.8, 4.2), (.45, 0, 5.8), 44)], 1, N, handheld=.03)
+        c = n.Cam(5); c.path([(0, (-4.6, -21.5, 3.6), (.1, 0, 6.15), 40), (sec, (-3.6, -19.8, 4.3), (.45, 0, 6.1), 40)], 1, N, handheld=.03)
         A['door'] = lambda: w.root.matrix_world @ Vector((1.5, -3.4, 3.2))
 
     elif name == 'open':
@@ -77,9 +78,9 @@ def build(name, N, samples=24, scale=1., res=None):
             s0 = len(w.sim)-1-46; rate = min(1.25, s0/N)
             cloth_at = lambda f: int(round(f*rate))
             for f in range(1, N+1): w.pose(f, drum=float(w.simth[min(len(w.simth)-1, 46+cloth_at(f))]))
-            lastc = w.sim[-1].mean(0)
+            cm = lambda: w.sim[min(len(w.sim)-1, 46+cloth_at(s.frame_current))].mean(0)
             c = n.Cam(); c.path([(0, (1.8, -16.5, 5.2), (.1, 0, 5.0), 54), (sec, (.6, -14.6, 4.8), (0, 0, 4.95), 54)], 1, N)
-            A['heavy'] = lambda: w.drum.matrix_world @ Vector((lastc[0], -1.6, lastc[2]))
+            A['heavy'] = lambda: w.drum.matrix_world @ Vector((cm()[0], -1.6, cm()[2]))
         elif name == 'pull':
             ar = model.arrow('f', red, w.drum); ar[0].location = (0, -2.15, 0); ar[0].rotation_euler = (0, -h, 0)
             th = float(w.simth[-1])
@@ -87,7 +88,7 @@ def build(name, N, samples=24, scale=1., res=None):
                 t = f/FPS; rps = 1.05; th += 2*pi*rps/FPS; on = n.ease((t-.5)/.5)
                 a = h-th; w.pose(f, drum=th, dx=.2*math.cos(a), dz=.2*sin(a), roll=.012*sin(th)); model.set_arrow(ar, f, 1.35*on)
             c = n.Cam(); c.path([(0, (-3.4, -16.5, 5.2), (0, 0, 4.75), 54), (sec, (-1.2, -17.0, 4.9), (0, 0, 4.75), 54)], 1, N)
-            A['heavy'] = lambda: w.drum.matrix_world @ Vector((1.5*math.cos(h), -1.9, 1.5*sin(h)))
+            A['tub'] = lambda: w.tub.matrix_world @ Vector((2.69*math.cos(-.2), -1.77, 2.69*sin(-.2)))
         elif name == 'faster':
             ar = model.arrow('f', red, w.drum, .15); ar[0].location = (0, -2.15, 0); ar[0].rotation_euler = (0, -h, 0)
             for f in range(1, N+1):
@@ -131,7 +132,7 @@ def build(name, N, samples=24, scale=1., res=None):
         n.area('key', (7, 12, 11), (0, 0, 5), 5, 2000, warm); n.area('rim', (-7, 4, 11), (0, 0, 5), 3, 1000, cool); n.area('fill', (12, 8, 3), (0, 0, 4), 6, 500, (.6, .8, 1))
         for f in range(1, N+1):
             th += 2*pi*.75/FPS; w.pose(f, drum=th, dx=.07*math.cos(-th), dz=.07*sin(-th))
-        c = n.Cam(); c.path([(0, (10.5, 13.5, 4.2), (.1, 1.2, 4.6), 50), (sec, (6.8, 15.6, 5.4), (.1, 1.2, 4.6), 50)], 1, N)
+        c = n.Cam(); c.path([(0, (10.5, 13.5, 4.0), (.1, 1.2, 4.05), 48), (sec, (6.8, 15.6, 5.2), (.2, 1.2, 4.0), 48)], 1, N)
         A['motor'] = lambda: (.95, 2.3, 1.25); A['belt'] = lambda: (1.35, 2.5, 3.0)
 
     elif name == 'panel':
@@ -156,6 +157,7 @@ def build(name, N, samples=24, scale=1., res=None):
 
     elif name == 'calm':
         w = model.Washer(cloth=('ring', 0, True)); th = 0; studio(2100, 1100, 160); drumlight(-2.1, 130, w.root); n.window_light((.4, 4.6, 13.2))
+        n.area('glasscard', (-10, -3, 11), (-1.5, -1.6, 9.6), 5, 140, (.75, .9, 1))   # gives the tumbler a bright edge
         for f in range(1, N+1):
             t = f/FPS; th += math.radians(97); w.pose(f, drum=th, dx=.006*sin(f*2.1), dz=.006*sin(f*1.7))
             w.water.rotation_euler = (pi/2+.006*sin(f*1.9), .006*sin(f*1.3), 0); n.key(w.water, f, 'rotation_euler')

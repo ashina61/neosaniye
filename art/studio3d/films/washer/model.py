@@ -248,5 +248,5 @@ def arrow(name, mat, parent, width=.17):
 
 def set_arrow(ar, f, length):
     g, sh, hd = ar; L = max(.001, length)
-    sh.scale = (1, L, 1); hd.location = (L, 0, 0); hd.scale = [min(1, L*1.5)]*3
+    k = min(1, L*3); sh.scale = (k, L, k); hd.location = (L, 0, 0); hd.scale = [min(1, L*1.5)]*3
     n.key(sh, f, 'scale'); n.key(hd, f, 'location', 'scale')
