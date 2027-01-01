@@ -32,6 +32,7 @@ jobs:
         with:
           node-version: "22"
       - run: node --test studio/pilots/test.mjs
+      - run: python3 -m unittest discover -s studio/pilots
       - run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg espeak-ng libsndfile1
@@ -52,4 +53,5 @@ jobs:
             productions/science-*/logs/
             productions/science-*/English.srt
             productions/science-*/audio/narration-timing.json
+            productions/science-*/audio/cuts.json
           retention-days: 7

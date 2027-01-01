@@ -6,6 +6,8 @@ def align(cues, layers, captions, planned):
     if len(cues) != len(planned) - 1 or len(layers) != len(cues) + 1:
         raise ValueError("Expected one phrase per shot")
     minimum = [max(48, ceil((cue["dur"] + 0.14) * 24)) for cue in cues]
+    if len(cues) == 10:
+        minimum[-1] = max(96, ceil((cues[-1]["dur"] + 2.08) * 24))
     target = round(planned[-1] * 24)
     if max(minimum) > 96 or sum(minimum) > target:
         raise ValueError("Rewrite narration to fit the cut")

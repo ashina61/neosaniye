@@ -61,6 +61,17 @@ for(const b of selected){
    if(!fs.existsSync(dir))run('python3',['../cinecode/scripts/init_film.py','science-'+b.id,'--quick'],{cwd:'../../productions'})
    if(![template,film].includes(read(path)))throw Error('Preserve existing film')
    fs.writeFileSync(path,film)
+   const state=dir+'/STATE.md'
+   if(!read(state).includes('## Science pilot card')){
+     fs.appendFileSync(state,[
+       '', '## Science pilot card', b.title, b.assumption, b.tone,
+       'Pace: through to draft only. Purpose: cinematic science demonstration.',
+       'Sound design: synthetic by choice for the digital diagram display. A quiet tick follows each changed label. The swipes mark changes in the display, never environmental audio in space.',
+       'No music. No field recordings. Listen to provisional narration before approval.',
+       'Ending: hold the result for two seconds after the punchline.',
+       'See review/card.json for sources, shot labels and planned timing. Measured cues in audio/cuts.json supersede planned cuts.'
+     ].join('\n')+'\n')
+   }
    const audit=b.labels.map((label,i)=>b.cuts[i]+'s '+label+' / ambient bed and diagram marker')
    fs.writeFileSync(dir+'/review/sound-audit.md',audit.join('\n')+'\nOriginal Web Audio. Check spot effects against motion. No recorded samples or music.\n')
    fs.writeFileSync(dir+'/review/card.json',JSON.stringify({brief:b,sources:review[b.id]},null,2))
@@ -73,6 +84,9 @@ for(const b of selected){
  if(step==='voice'){
    if(source!==current)throw Error('Voice already prepared')
    run('python3',['voice.py',b.id],{stdio:'inherit'})
+   const actual=JSON.parse(read(dir+'/audio/cuts.json'))
+   const audit=b.labels.map((label,i)=>actual[i].toFixed(3)+'s '+label+' / ambience and display tick')
+   fs.writeFileSync(dir+'/review/sound-audit.md',audit.join('\n')+'\nReview transitions against the corresponding display changes.\n')
    fs.writeFileSync(stamp,JSON.stringify([source,digest(read(path))]))
  }else{
    if(fs.existsSync(dir+'/renders/draft-v1.mp4'))throw Error('Review existing draft before another render')

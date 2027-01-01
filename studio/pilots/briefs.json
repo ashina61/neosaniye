@@ -18,7 +18,7 @@
       "for a circular orbit.",
       "Earth curves away underneath.",
       "It keeps falling and missing.",
-      "Breakfast is running laps."
+      "Breakfast wins."
     ],
     "labels": [
       "ORBITAL DONUT",
@@ -34,16 +34,16 @@
     ],
     "cuts": [
       0,
-      2.5,
-      6.25,
-      8.5,
-      12.0,
-      15.75,
-      18.0,
-      20.25,
-      24.0,
-      27.5,
-      30.0
+      2.25,
+      5.75,
+      8,
+      11.75,
+      14,
+      17.5,
+      19.75,
+      23.75,
+      26,
+      30
     ]
   },
   {
@@ -65,7 +65,7 @@
       "means almost no air resistance.",
       "Both accelerated alike.",
       "They landed together.",
-      "The heavyweight demands a rematch."
+      "Rematch?"
     ],
     "labels": [
       "PHOTO FINISH",
@@ -81,16 +81,16 @@
     ],
     "cuts": [
       0,
-      3.5,
+      2.25,
       5.75,
-      9.5,
-      12.0,
-      14.25,
-      18.0,
-      21.5,
+      8,
+      11.75,
+      14,
+      17.5,
+      19.75,
       23.75,
-      27.5,
-      30.0
+      26,
+      30
     ]
   },
   {
@@ -113,7 +113,7 @@
       "The wake bends down.",
       "The wing pushes air down.",
       "Air pushes the wing up.",
-      "Thanks for flying with physics."
+      "Thanks, air."
     ],
     "labels": [
       "DOWNWASH",
@@ -129,16 +129,16 @@
     ],
     "cuts": [
       0,
-      2.5,
-      6.25,
-      8.5,
-      12.0,
-      15.75,
-      18.0,
-      20.25,
-      24.0,
-      27.5,
-      30.0
+      2.25,
+      5.75,
+      8,
+      11.75,
+      14,
+      17.5,
+      19.75,
+      23.75,
+      26,
+      30
     ]
   },
   {
@@ -149,8 +149,8 @@
     "output": "Drag force",
     "tone": "mock shopping demo",
     "assumption": "Fixed speed, density and drag coefficient, flat projected area comparison only",
-    "url": "https://www1.grc.nasa.gov/wp-content/uploads/drag-equation.slide_.pdf",
-    "proof": "Drag",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/effects-of-shape-on-drag/",
+    "proof": "reference area",
     "beats": [
       "Which canopy gets more drag?",
       "Try the pocket edition.",
@@ -161,7 +161,7 @@
       "Now compare the force arrows.",
       "Twice the area, twice the drag.",
       "Real canopies can change shape.",
-      "Terms and conditions apply."
+      "Fine print!"
     ],
     "labels": [
       "DRAG",
@@ -177,16 +177,16 @@
     ],
     "cuts": [
       0,
-      3.5,
+      2.25,
       5.75,
-      9.5,
-      12.0,
-      14.25,
-      18.0,
-      21.5,
+      8,
+      11.75,
+      14,
+      17.5,
+      19.75,
       23.75,
-      27.5,
-      30.0
+      26,
+      30
     ]
   },
   {
@@ -209,7 +209,7 @@
       "Light crosses more atmosphere.",
       "More blue leaves the direct beam.",
       "Sunsets can look orange or red.",
-      "Case closed. Blame the air."
+      "Case closed."
     ],
     "labels": [
       "SUNSET",
@@ -225,16 +225,16 @@
     ],
     "cuts": [
       0,
-      3.5,
+      2.25,
       5.75,
-      9.5,
-      12.0,
-      14.25,
-      18.0,
-      21.5,
+      8,
+      11.75,
+      14,
+      17.5,
+      19.75,
       23.75,
-      27.5,
-      30.0
+      26,
+      30
     ]
   },
   {
@@ -257,7 +257,7 @@
       "That takes a spin.",
       "One turn per orbit.",
       "We see roughly the same side.",
-      "Undefeated at staring contests."
+      "Still staring."
     ],
     "labels": [
       "STARING?",
@@ -273,16 +273,16 @@
     ],
     "cuts": [
       0,
-      3.5,
+      2.25,
       5.75,
-      9.5,
-      12.0,
-      14.25,
-      18.0,
-      21.5,
+      8,
+      11.75,
+      14,
+      17.5,
+      19.75,
       23.75,
-      27.5,
-      30.0
+      26,
+      30
     ]
   }
 ]
