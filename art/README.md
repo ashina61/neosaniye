@@ -24,3 +24,9 @@ kontroller CineCode içinde yapılır. Çizim işi yayın kuyruğunu değiştirm
 Onaylı film için tekil Publish a production iş akışında önce upload=none
 ile denetleyin. Kuyrukta başka içerik varsa main dalına gönderimin mevcut
 yayın işini tetikleyebileceğini hesaba katın.
+
+Yeni çizimli filmler için productions/art-<ad> kullanın ve QUEUE.yaml içine
+eklemeyin. Son MP4 dosyasını kullanıcıya gösterin. Açık yayın onayından sonra
+upload=none denetimindeki SHA256 değerini approved_sha256 alanına girin ve
+upload=youtube seçin. Dosya değişirse yeniden onay alın. Özet değeri dosyayı
+doğrular, onayı veren kişinin kimliğini doğrulamaz.

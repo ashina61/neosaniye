@@ -22,6 +22,10 @@ on:
         type: choice
         default: 'none'
         options: ['none', 'youtube', 'all']
+      approved_sha256:
+        description: 'art-* only. Enter reviewed MP4 SHA256 after user approval'
+        type: string
+        default: ''
       privacy:
         description: 'YouTube privacy'
         type: choice
@@ -50,9 +54,17 @@ jobs:
 
       - name: Check the production
         id: prod
+        env:
+          SLUG: ${{ inputs.slug }}
+          DESTINATION: ${{ inputs.upload }}
+          APPROVED: ${{ inputs.approved_sha256 }}
         run: |
           set -euo pipefail
-          DIR="productions/${{ inputs.slug }}"
+          [[ "$SLUG" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 1
+          DIR="productions/$SLUG"
+          if [[ "$SLUG" == art-* ]]; then
+            bash art/approval.sh "$DIR" "$DESTINATION" "$APPROVED"
+          fi
           test -d "$DIR" || { echo "no such production: $DIR"; exit 1; }
           test -f "$DIR/spec.yaml" || { echo "missing $DIR/spec.yaml"; exit 1; }
           VIDEO=$(ls "$DIR"/*_1080x1920.mp4 2>/dev/null | head -1)
