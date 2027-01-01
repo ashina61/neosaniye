@@ -22,7 +22,7 @@ am_michael at 1.06) and replaces the drawing with a lit, physical, moving model.
 4. `edit.py`: one card per beat. `sound.py`: the cue sheet.
 5. `python run.py NAME anchors`, then `python run.py NAME stills sheet.png`. Fix the drawing here, while a frame costs seconds.
 6. Set `render-request.json` to `scale .4, samples 10, step 2` and push: a moving draft. Watch it with sound.
-7. Set `scale 1, samples 24, step 1`, `total` from the plan, and push. The render workflow splits the film over 20 free runners and leaves `plates.mp4` on the branch `render/NAME`.
+7. Set `scale 1, samples 14, step 1` (32 samples look the same after denoising and take three times as long), `total` from the plan, and push. The render workflow splits the film over 19 free runners and leaves `plates.mp4` on the branch `render/NAME`.
 8. `python finish.py NAME plates.mp4 productions/SLUG/NAME_1080x1920.mp4 films/NAME/narration.wav`, then the checks in `art/DAILY.md`.
 
 Needs Python 3.13, `bpy==5.2.6`, numpy, pillow and ffmpeg. Everything is free and runs on CPU.

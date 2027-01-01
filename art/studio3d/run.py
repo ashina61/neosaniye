@@ -2,7 +2,7 @@
 
   python run.py FILM plan                              shot table
   python run.py FILM anchors                           writes films/FILM/anchors.json (label positions)
-  python run.py FILM render OUT A B [scale samples step]   global frames A..B, skips finished ones
+  python run.py FILM render OUT A B [scale samples step phase]   global frames A..B, skips finished ones
   python run.py FILM stills OUT.png [scale]            start, middle and end of every shot, lettered
 """
 import importlib, json, pathlib, subprocess, sys, tempfile, time
@@ -14,11 +14,11 @@ def load(film):
     sys.path[:0] = [str(d), str(HERE)]; return d, importlib.import_module('scene')
 
 
-def render(sc, out, a, b, scale=1., samples=24, step=1):
+def render(sc, out, a, b, scale=1., samples=24, step=1, phase=0):
     import bpy
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
     for name, a0, k in sc.SHOTS:
-        fr = [f for f in range(a0, a0+k) if a <= f <= b and f % step == 0 and not (out/f'{f:05d}.png').exists()]
+        fr = [f for f in range(a0, a0+k) if a <= f <= b and f % step == phase and not (out/f'{f:05d}.png').exists()]
         if not fr: continue
         s, at, _ = sc.build(name, k, samples, scale); im = s.render.image_settings
         im.file_format = 'PNG'; im.color_mode = 'RGB'; im.compression = 30
@@ -39,7 +39,7 @@ def main():
             for f in range(1, k+1): at(f); out[s+f-1] = an()
         json.dump(out, open(d/'anchors.json', 'w'))
     elif cmd == 'render':
-        render(sc, a[0], int(a[1]), int(a[2]), *(c(v) for c, v in zip((float, int, int), a[3:])))
+        render(sc, a[0], int(a[1]), int(a[2]), *(c(v) for c, v in zip((float, int, int, int), a[3:])))
     elif cmd == 'stills':
         import numpy as np; from PIL import Image
         import overlay; edit = importlib.import_module('edit'); A = json.load(open(d/'anchors.json'))

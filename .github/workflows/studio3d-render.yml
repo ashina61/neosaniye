@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 180
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 19
       matrix:
         job: ${{ fromJson(needs.plan.outputs.jobs) }}
     steps:
@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           g() { jq -r ".$1" <<<"$J"; }
-          python art/studio3d/run.py "$(g film)" render out "$(g a)" "$(g b)" "$(g scale)" "$(g samples)" "$(g step)" | grep -E 'FRAME|Error'
+          python art/studio3d/run.py "$(g film)" render out "$(g a)" "$(g b)" "$(g scale)" "$(g samples)" "$(g step)" "$(g phase)" | grep -E 'FRAME|Error'
       - uses: actions/upload-artifact@v4
         with:
           name: frames-${{ matrix.job.id }}
