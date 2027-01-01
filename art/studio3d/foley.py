@@ -36,8 +36,15 @@ class Track:
         return (np.sin(ph)+.5*np.sin(2*ph+.4)+.22*np.sin(5*ph)+.12*np.sin(11*ph))*s.gate(a, b)*g
 
 
+def for_phone(fx):
+    """Phone speakers drop everything under 200 Hz. Saturation adds the overtones that let a thump or hum be heard there."""
+    knock = lp(hp(np.tanh(fx*26), 230), 2400)
+    return fx*.62+knock*.17
+
+
 def master(voice, fx, out, lufs=-14.2):
     """Speech on top: effects duck under it, then two-pass loudness."""
+    fx = for_phone(fx)
     N = len(fx); raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', voice, '-f', 'f32le', '-ac', '1', '-ar', str(R), '-'])
     v = np.frombuffer(raw, 'f4').astype('f8'); v = np.pad(v, (0, max(0, N-len(v))))[:N]
     duck = 1-.42*np.clip(lp(np.abs(v), 6)/.06, 0, 1)

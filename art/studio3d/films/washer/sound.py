@@ -33,7 +33,7 @@ def cues(S, total):
     put(tick(1250), a+2.2, .10)
     a, b = S['tumble']; fx += motor(a, b, 50, 52, .022)
     for u in (.3, .85, 1.45, 2.05, 2.6): put(lp(thump(88, .1), 240), a+u, .5); put(whoosh(.25, 300, 1400), a+u-.12, .05)
-    a, b = S['even']; fx += motor(a, b, 74, 190, .035, 1.8); put(clank((880, 1320, 1760), .3, .9), a+1.0, .05)
-    a, b = S['calm']; fx += (motor(a, b+1, 190, 205, .032, 1)+hp(noise, 250)*gate(a, b+1)*.010)*np.clip((b-t)/.5, 0, 1)
+    a, b = S['even']; fx += motor(a, b, 74, 190, .022, 1.8); put(clank((880, 1320, 1760), .3, .9), a+1.0, .05)
+    a, b = S['calm']; fx += (motor(a, b+1, 190, 205, .014, 1)+hp(noise, 250)*gate(a, b+1)*.006)*np.clip((b-t)/.5, 0, 1)
     put(clank((2650, 3900, 5200), .16, .7), b-1.05, .030)
     return fx
