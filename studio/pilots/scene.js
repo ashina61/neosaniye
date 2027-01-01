@@ -84,7 +84,7 @@ function illustrate(g,k,t){
  }else if(id==='wing'){
    if(i===1||i===4){g.scale(1.55,1.55);g.translate(i===1?65:-75,0)}
    if(i===2)g.translate(0,165)
-   if(i===3)g.translate(150,-68)
+   if(i===3)g.translate(108,-68)
    if(i===6)g.translate(-138,-40)
    if(i===7)g.translate(-60,-140)
    if(i===9)g.translate(0,80)
@@ -101,22 +101,24 @@ function illustrate(g,k,t){
    if(i===0||i>=5)arrow(285,135,393,327,gold)
    if(i>=8)arrow(-44,-110,-44,-357,red)
  }else if(id==='chute'){
-   if(i===7)label('D = ½ ρ v² Cd A',65,42,gold,0)
-   if(i===1)g.translate(205,92)
-   if(i===2)g.translate(-130,46)
+   if(i===7){g.fillStyle='#112433';g.fillRect(-118,10,236,90);label('2×',77,56,gold,0)}
+   if(i===1)g.translate(180,55)
+   if(i===2)g.translate(-68,46)
    if(i===3||i===5)g.translate(0,i===3?120:65)
    if(i===6)g.translate(0,-50)
    if(i===9)g.scale(.78,.78)
-   if(i===0)g.translate(0,140*(1-k))
+   if(i===0)g.translate(0,100*(1-k))
    if(i===5)g.scale(.82,.82)
+   if(i===4||i===6)g.translate(0,72*sin(k*TAU))
    if(i===8)g.scale(1.1,.8+.18*cos(PI*k))
    for(let s of [1,2]){
      let x=s===1?-220:220,r=101*Math.sqrt(s)*(i===0||i===2? Math.min(1,.28+k*1.12):1)
-     g.globalAlpha=i===1&&s===2?.2:1
-     for(let j=0;j<5;j++)line(x-120+j*60,380-(t*340+j*75)%320,x-120+j*60,294-(t*340+j*75)%320,'#ffffffbb',15)
+     if(i===1&&s===2)continue
+     for(let j=0;j<7;j++)line(x-120+j*40,380-(t*340+j*75)%320,x-120+j*40,294-(t*340+j*75)%320,'#ffffffbb',15)
      oval(x,-160,r,s===1?gold:red)
      for(let j=0;j<8;j++)line(x,-160,x+r*cos(j*PI/4),-160+r*sin(j*PI/4),white,3)
      label(s+'A',-347,54,white,x)
+     if(i===3||i===5)oval(x,218,73,'#122531')
      if(i===3)label('ρ',245,84,blue,x)
      if(i===4)arrow(x,320,x,100,white)
      if(i===5)label('Cd',245,78,blue,x)
@@ -129,7 +131,8 @@ function illustrate(g,k,t){
    if(i===9)g.translate(0,-220)
    if(i===4)g.translate(-65,55)
    if(i===9)g.scale(.88,.88)
-   let f=i===0?k:Math.min(1,Math.max(0,(t-episode.cuts[5])/5)),x=-365*f+90*(1-f)*cos(t*.9),y=-315+495*f+48*sin(t*1.3)
+   if(i===6)g.translate(0,65*cos(k*PI))
+   let f=i===0?k:Math.min(1,Math.max(0,(t-episode.cuts[5])/8)),x=-365*f+90*(1-f)*cos(t*.9),y=-315+495*f+48*sin(t*1.3)
    oval(0,630,780,'#358dff66',770);oval(0,630,720,'#277177',350)
    for(let j=-4;j<=4;j++)line(x+j*8,y,260+j*8,302,f>.6?'#ff783baa':white,7)
    for(let j=0;j<37;j++){
@@ -138,15 +141,16 @@ function illustrate(g,k,t){
    }
    oval(x,y,135,'#ffbc4633');oval(x,y,91,f>.65?'#ff8745':gold)
  }else{
-   let a=t*TAU/5.8
+   let a=t*TAU/6.25
    if(i===0||i===9){
-     const close=i===0?1.46-.46*k:1+.48*k
+     const close=i===0?1.3-.3*k:1+.28*k
      g.scale(close,close)
      g.translate(-170*(close-1)*cos(a),-170*(close-1)*sin(a))
    }
    if(i===3||i===4){g.scale(.78,.78);g.translate(i===3?-102:105,35)}
    if(i===5||i===8){g.translate(i===5?40:-40,0);g.scale(.94,.94)}
    if(i===1||i===2){
+     g.beginPath();g.arc(0,0,390,0,TAU);g.clip()
      g.scale(1.85,1.85)
      g.translate(-270*cos(a),-270*sin(a))
    }
@@ -169,7 +173,7 @@ function illustrate(g,k,t){
  label(episode.labels[i],344,68,gold)
  if(['sky','moon','feather'].includes(id)){g.fillStyle='#080e22bb';g.fillRect(0,1320,1080,340)}
  let words=beats[i].split(' '),m=Math.ceil(words.length/2)
- label(words.slice(0,m).join(' '),1430,65)
- label(words.slice(m).join(' '),1510,65)
+ label(words.slice(0,m).join(' '),words.length===1?1470:1430,65)
+ if(words.length>1)label(words.slice(m).join(' '),1510,65)
  for(let j=0;j<10;j++)line(130+j*77,1600,188+j*77,1600,j<=i?gold:'#39415b',8)
 }

@@ -15,7 +15,7 @@ if(!['list','stills','voice','draft','qc','final-qc'].includes(step))throw Error
 
 function report(dir,b,file,final){
  const probe=JSON.parse(run('ffprobe',['-v','error','-show_streams','-of','json',file]))
- streams(probe.streams,final)
+ streams(probe.streams,final,b.cuts.at(-1))
  const timing=dir+'/audio/narration-timing.json'
  if(fs.existsSync(timing))b.cuts=JSON.parse(read(dir+'/audio/cuts.json'))
  const voiced=fs.existsSync(timing) && JSON.parse(read(timing)).captions.length===10 && JSON.parse(read(timing)).captions.every((c,i)=>
@@ -52,7 +52,7 @@ for(const b of selected){
  }
  const template=read('../../cinecode/templates/quick/film.html')
  const film=template.replace('const VO = [];','const NS_SPEECH = [];\nconst VO = [];').replace('Untitled',b.title).replace("|| 'cinematic-realistic'","|| 'anime-cel'")
-   .replace('DURATION = 8','DURATION = 30').replace("lang: 'tr'","lang: 'en'")
+   .replace('DURATION = 8','DURATION = '+b.cuts.at(-1)).replace("lang: 'tr'","lang: 'en'")
    .replace(/const SCENES = \[[\s\S]*?(?=\/\/ ===+ HELPERS \(picture\))/,()=> 'const episode='+JSON.stringify(b)+'\n'+read('scene.js'))
  if(!film.includes('const episode='))throw Error('Unsupported CineCode starter')
  const native=(...args)=>run('python3',['tools/make.py',...args],{cwd:dir,stdio:'inherit',env:{...process.env,CINECODE_NO_OPEN:'1'}})
@@ -75,7 +75,7 @@ for(const b of selected){
    const audit=b.labels.map((label,i)=>b.cuts[i]+'s '+label+' / ambient bed and diagram marker')
    fs.writeFileSync(dir+'/review/sound-audit.md',audit.join('\n')+'\nOriginal Web Audio. Check spot effects against motion. No recorded samples or music.\n')
    fs.writeFileSync(dir+'/review/card.json',JSON.stringify({brief:b,sources:review[b.id]},null,2))
-   native('stills','--at','1,7,13,19,25,28')
+   native('stills','--at',b.cuts.slice(0,-1).map((start,i)=>(start+b.cuts[i+1])/2).join(','))
    fs.writeFileSync(stamp,JSON.stringify([digest(film),digest(film)]))
    continue
  }

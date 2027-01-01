@@ -17,7 +17,7 @@ export function validate(batch,review){
      used.add(key(name))
    }
    assert.equal(b.cuts.length,11)
-   assert(b.cuts[0]===0&&b.cuts[10]===30)
+   assert(b.cuts[0]===0&&b.cuts[10]>=25&&b.cuts[10]<=35)
    b.cuts.slice(1).forEach((end,i)=>assert(end-b.cuts[i]>=2&&end-b.cuts[i]<=4))
    assert.equal(b.labels.length,10)
    assert.equal(b.beats.length,10)
@@ -33,12 +33,12 @@ export function validate(batch,review){
    assert.equal(hash,digest([b,notes]),'Recheck evidence and uncertainties after edits')
  }
 }
-export function streams(data,final=false){
+export function streams(data,final=false,seconds=30){
  const video=data.find(s=>s.codec_type==='video'),audio=data.find(s=>s.codec_type==='audio')
  assert(video&&audio,'Missing picture or sound')
  assert.equal(video.width,final?1080:540)
  assert.equal(video.height,final?1920:960)
  assert.equal(video.avg_frame_rate,'24/1')
- assert(Math.abs(video.duration-30)<.05 && Math.abs(video.duration-audio.duration)<.08)
+ assert(Math.abs(video.duration-seconds)<.05 && Math.abs(video.duration-audio.duration)<.08)
  assert(Math.abs(video.start_time-audio.start_time)<.05)
 }

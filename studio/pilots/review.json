@@ -31,7 +31,7 @@
         "evidence": "Circular orbit example, falling around the curved Earth. Donut is a hypothetical test mass."
       }
     ],
-    "hash": "d9fb3d4e6547cbee66d514f457cbda508c2807da49a3d7266778bcdc36b8d005"
+    "hash": "b4e671cba1cb92d00fb91573666b11ebf4949f6e44c47cd93919b59cadf7b99f"
   },
   "feather": {
     "fiction": [
@@ -58,7 +58,7 @@
         "evidence": "Apollo 15 observation, near vacuum and same fall rate within experimental resolution"
       }
     ],
-    "hash": "49cdf1ad060e276a6b6eb478a5ebd117cbbd4da6aa65573639df0252caf9fe29"
+    "hash": "4ac46db7eda79d6a45fe95a27b556403385f66123fc1ff17158feccd596e8baa"
   },
   "wing": {
     "fiction": [
@@ -85,7 +85,7 @@
         "evidence": "Glenn action and reaction explanation of lift"
       }
     ],
-    "hash": "89d66afe3201d37adc975ce55d3adf9090d74d78608e883b334cdf084eebc7a5"
+    "hash": "183d057dc526c2d5e3451445b6c9ccc326ea230dac727bafbe25066f4e86e298"
   },
   "chute": {
     "fiction": [
@@ -112,7 +112,7 @@
         "evidence": "Shape dependence is a limit of holding drag coefficient fixed."
       }
     ],
-    "hash": "be200f39328b700588f22c8f65e4f22a114f5f0a527e210640289d7541254a96"
+    "hash": "65876c6a35af71f5aa3ae52d29a671517512e63550e637229d7e562e1224bd60"
   },
   "sky": {
     "fiction": [
@@ -139,7 +139,7 @@
         "evidence": "Sunset section, longer atmospheric path and redder transmitted light"
       }
     ],
-    "hash": "3779c330b82b6d319392b4cbaf17dde3e0bea66205607efaa7b3df0e662eb4b5"
+    "hash": "a5a1df24634d0172cefc0e74b8e374ef39c5603e4cd4db49c25a6a383ccd1496"
   },
   "moon": {
     "fiction": [
@@ -161,6 +161,6 @@
         "evidence": "Top Moon Questions, synchronous rotation animation and matching spin and orbit periods. Red dot is a graphic aid."
       }
     ],
-    "hash": "d851ea119cca4dc2a7d036529e0656bbbc0492c2e9b2719c2868257c6e90de02"
+    "hash": "c5524a1e35bc6071f2ace0308b2980d8f4410ceec8d7ad84103c1585cee665c2"
   }
 }
