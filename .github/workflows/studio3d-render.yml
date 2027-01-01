@@ -73,7 +73,7 @@ jobs:
           mkdir -p ../out
           (cd ../frames && ls *.png | sort) > ../out/frames.txt
           sed "s|.*|file '$PWD/../frames/&'|" ../out/frames.txt > ../list.txt
-          ffmpeg -v error -r 24 -f concat -safe 0 -i ../list.txt -c:v libx264 -preset slow -crf 11 -pix_fmt yuv420p ../out/plates.mp4
+          ffmpeg -v error -r 24 -f concat -safe 0 -i ../list.txt -c:v libx264 -preset slow -crf 13 -pix_fmt yuv420p ../out/plates.mp4
           jq --arg s "$SHA" '. + {source: $s}' $R > ../out/request.json
           ls -la ../out; cd ../out
           git init -q -b "render/$FILM"; git add .

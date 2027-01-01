@@ -58,6 +58,12 @@ Music stays at about 18 dB under the voice and carries no licence: `music.py` co
 
 Then watch the moving draft once without sound (is it still clear?) and once without looking (does the voice stand alone?).
 
+## Relation to CineCode
+
+`CLAUDE.md` still names CineCode as the production authority for films. This kit does not use it: the
+frames come from Blender and the edit from `finish.py`. The owner saw and approved the look of the washer film made this
+way on 2 January 2027; changing `CLAUDE.md` itself is the owner's decision.
+
 ## Limits
 
 The workflow renders only. It holds no YouTube secrets and never publishes. Rendering is not
