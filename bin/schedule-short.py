@@ -7,6 +7,8 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+# Do not shadow the standard library queue with bin/queue.py.
+sys.path = [p for p in sys.path if pathlib.Path(p).resolve() != pathlib.Path(__file__).resolve().parent]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "daily/lib"))
 import youtube
 
