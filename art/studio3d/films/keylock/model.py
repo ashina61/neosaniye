@@ -44,6 +44,14 @@ def carve(o, tools, bevel=.014, smooth=32):
     return o
 
 
+def faced(o, mat):
+    """Give the flat ends of a turned part a plain machined finish instead of drawn streaks."""
+    o.data.materials.append(mat); k = len(o.data.materials)-1
+    for p in o.data.polygons:
+        if p.material_index == 0 and abs(p.normal.y) > .95: p.material_index = k
+    return o
+
+
 def drop(ts):
     for t in ts: bpy.data.objects.remove(t, do_unlink=True)
 
@@ -78,7 +86,7 @@ def ride(y, s, roots=ROOT):
 
 
 def mats():
-    return dict(nickel=n.brushed('nickel', (.50, .53, .56), .34, (1, 30, 1)), brass=n.brushed('brass', (.80, .49, .15), .28, (1, 26, 1)),
+    return dict(facebrass=n.material('facebrass', (.80, .50, .17), .36, 1., noise=60, bump=(90, .03)), facenickel=n.material('facenickel', (.52, .55, .58), .38, 1., noise=60, bump=(90, .03)), nickel=n.brushed('nickel', (.50, .53, .56), .34, (1, 30, 1)), brass=n.brushed('brass', (.80, .49, .15), .28, (1, 26, 1)),
                 bore=n.material('bore', (.30, .31, .32), .4, 1., noise=5), brassin=n.material('brassin', (.50, .29, .08), .42, 1., noise=5),
                 cut=n.material('cutface', (1, .34, .03), .5, noise=7, bump=(34, .12), stretch=(1, 1, 6), emit=.10, vary=.12), brasscut=n.material('brasscut', (.95, .62, .20), .5, .55, noise=9, emit=.05),
                 chrome=n.polished((.78, .8, .83)), key=n.brushed('keymetal', (.80, .82, .84), .22, (1, 1, 22)),
@@ -129,12 +137,12 @@ class Lock:
         ts = [solid('tool', disc(1.022), -1, 9, M['bore'])]+[post(y, .255, .6, TOPZ, M['bore']) for y in Y]
         saw = {'side': lambda m: box(.004, 9, -9, 19, -9, 9, m), 'lid': lambda m: box(-9, .004, -9, 19, -9, 9, m), 'front': lambda m: box(-9, 9, -9, yc, -9, 9, m)}.get(cut)
         if saw: ts.append(saw(M['cut']))
-        w.housing = carve(h, ts); drop(ts)
+        w.housing = faced(carve(h, ts), M['facenickel']); drop(ts)
         # plug
         p = lathe('plugbody', [(1.13, -.24), (1.2, -.17), (1.2, -.03), (1., -.02), (1., LEN+.02)], M['brass'], w.plug)
         ts = [box(-.18, .18, -1, 4.45, -.9, .56, M['brassin'])]+[post(y, .245, REST-.02, 1.4, M['brassin']) for y in Y]
         if saw: ts.append(saw(M['brasscut']))
-        w.plugbody = carve(p, ts); drop(ts)
+        w.plugbody = faced(carve(p, ts), M['facebrass']); drop(ts)
         for x, z in ((.15, -.41), (-.155, -.04)):            # ridges of the keyway
             if cut == 'side' and x > 0: continue
             if cut == 'lid' and x < 0: continue
@@ -194,12 +202,12 @@ class Bolt:
     ARM = 1.95
     def __init__(w, M):
         w.g = n.empty('bolt'); w.crank = n.empty('crank'); y = LEN+.55
-        n.rbox('tail', (.24, 2.2, .9), (0, LEN+.9, 0), M['chrome'], .05, w.crank); n.cyl('hub', .66, LEN+.1, y+.9, M['nickel'], w.crank, bevel=.05)
+        n.rbox('tail', (.24, 2.2, .9), (0, LEN+.9, 0), M['chrome'], .05, w.crank); n.cyl('hub', .66, LEN+.1, y+.9, M['facenickel'], w.crank, bevel=.05)
         arm = solid('arm', hull([((0, 0), .78), ((0, w.ARM), .46)]), y+.62, y+.95, M['key'], w.crank); carve(arm, [], .05)
         n.cyl('peg', .2, y-.05, y+1.12, M['top'], w.crank, (0, 0, w.ARM), bevel=.05)
-        bar = solid('bar', [(-.95, .74), (5, .74), (5, 2.56), (-.95, 2.56)], y, y+.45, M['brass'], w.g)   # the peg works in this slot
+        bar = solid('bar', [(-.95, .74), (5, .74), (5, 2.56), (-.95, 2.56)], y, y+.45, M['facebrass'], w.g)   # the peg works in this slot
         sl = solid('tool', [(-.235, .88), (.235, .88), (.235, 2.24), (-.235, 2.24)], y-2, y+3, M['brassin']); carve(bar, [sl], .05); drop([sl])
-        n.rbox('head', (3.3, 1.5, 2.0), (4.65, y+.2, 1.65), M['brass'], .1, w.g, 4)
+        n.rbox('head', (3.3, 1.5, 2.0), (4.65, y+.2, 1.65), M['facebrass'], .1, w.g, 4)
         wood = woodm('jamb', (.30, .15, .06), (1, 1, .12)); x0 = 5.15; paint = n.material('paint', (.016, .105, .125), .4, coat=.3, noise=1.6, bump=(5, .05), vary=.12)
         for z0, z1 in ((-16, .55), (2.75, 20)):
             n.rbox('jamb', (5, 6.5, z1-z0), (x0+2.5, 2.9, (z0+z1)/2), wood, .07)

@@ -57,7 +57,7 @@ def build(name, N, samples=24, scale=1., res=None):
         A['key'] = lambda: at3(key.g, (.3, -3.2, -1.4)); A['lock'] = lambda: at3(d.g, (1.9, -.2, -.6)); A['gap'] = lambda: (8.6, 3, -3)
 
     elif name == 'open':
-        side(1200, 700, 300); w = m.Lock(M, 'side'); lid = m.Lock(M, 'lid', False)
+        side(1200, 700, 300); n.area('face', (-3.5, -9, 5), (0, 0, 0), 2.5, 420, (1, .9, .78)); w = m.Lock(M, 'side'); lid = m.Lock(M, 'lid', False)
         for f in range(1, N+1):
             t = f/FPS; w.pose(f); k = ease((t-.5)/1.5)
             lid.root.location = (7.5*k*k, 1.2*k, -.5*k*k+1.1*sin(pi*k)); lid.root.rotation_euler = (0, .75*k, .5*k); n.key(lid.root, f, 'location', 'rotation_euler')
@@ -65,12 +65,12 @@ def build(name, N, samples=24, scale=1., res=None):
         A['plug'] = lambda: (.5, -.1, -.6)
 
     elif name == 'plug':
-        side(1200, 700, 300); w = m.Lock(M, 'side'); red = n.glow('force', (1, .05, 0), 1.2); cu = m.curl(red, 1.62, 205, 120, .06); cu.location = (0, -.45, 0)
+        side(1200, 700, 300); n.area('face', (-3.5, -9, 5), (0, 0, 0), 2.5, 420, (1, .9, .78)); w = m.Lock(M, 'side'); red = n.glow('force', (1, .05, 0), 1.2); cu = m.curl(red, 1.62, 205, 120, .06); cu.location = (0, -.45, 0)
         for f in range(1, N+1):
             t = f/FPS; on = ease((t-.35)/.35)*(1-ease((t-2.35)/.3)); j = .035*abs(sin(t*7))*on
             w.pose(f, twist=j); cu.scale = (max(.001, on),)*3; cu.rotation_euler = (0, .25*sin(t*7)*on, 0); n.key(cu, f, 'scale', 'rotation_euler')
-        c = n.Cam(.5); c.path([(0, (11.5, -9.5, 3.4), (0, 1.3, 1.05), 58), (1.9, (12.5, -7.8, 3.3), (0, 1.55, 1.1), 60), (sec, (15, -1.2, 2.6), (0, 2.28, 1.25), 64)], 1, N, focus=(0, 1.8, 1))
-        A['plug'] = lambda: (.3, -.24, -.82); A['pins'] = lambda: (.22, Y[2], 1.25)
+        c = n.Cam(.5); c.path([(0, (5.2, -12.6, 2.9), (-.1, .4, 1.0), 58), (1.9, (6.6, -11.6, 2.9), (-.1, .5, 1.0), 60), (2.9, (13.6, -4.5, 2.9), (0, 1.9, 1.2), 62), (sec, (15, -1.2, 2.6), (0, 2.28, 1.25), 64)], 1, N, focus=(0, 1.8, 1))
+        A['plug'] = lambda: (-.5, -.25, -.45); A['pins'] = lambda: (.22, Y[2], 1.25)
 
     elif name == 'springs':
         side(1100, 700, 320); w = m.Lock(M, 'side')
