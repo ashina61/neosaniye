@@ -17,6 +17,7 @@ jobs:
     env:
       CINECODE_NO_OPEN: "1"
       HF_HUB_DISABLE_TELEMETRY: "1"
+      REQUIRE_VOICE: "1"
       OMP_NUM_THREADS: "2"
       EP: ${{ matrix.id }}
     steps:

@@ -17,6 +17,7 @@ function report(dir,b,file,final){
  const probe=JSON.parse(run('ffprobe',['-v','error','-show_streams','-of','json',file]))
  streams(probe.streams,final)
  const timing=dir+'/audio/narration-timing.json'
+ if(fs.existsSync(timing))b.cuts=JSON.parse(read(dir+'/audio/cuts.json'))
  const voiced=fs.existsSync(timing) && JSON.parse(read(timing)).captions.length===10 && JSON.parse(read(timing)).captions.every((c,i)=>
    c.text===b.beats[i]&&c.start>=b.cuts[i]&&c.end<=b.cuts[i+1])
  const log=read(dir+'/logs/make-'+(final?'final':'draft')+'.log')
@@ -31,7 +32,7 @@ function report(dir,b,file,final){
  console.log(qc)
  const values=master?.match(/I=([-\d.]+) LUFS.*true peak=([-\d.]+)/)
  if(!values||Math.abs(Number(values[1])+14)>1||Number(values[2])>-1)throw Error('Inspect master')
- if(final&&!voiced)throw Error('No verified narration')
+ if((final||process.env.REQUIRE_VOICE==='1')&&!voiced)throw Error('No verified narration')
 }
 
 fs.mkdirSync('../../productions',{recursive:true})
