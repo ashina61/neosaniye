@@ -11,11 +11,15 @@ def align(cues, layers, captions, planned):
     target = round(planned[-1] * 24)
     if max(minimum) > 96 or sum(minimum) > target:
         raise ValueError("Rewrite narration to fit the cut")
-    lengths = [max(m, round((b - a) * 24))
-               for m, a, b in zip(minimum, planned, planned[1:])]
-    while sum(lengths) > target:
-        idx = max(range(len(lengths)), key=lambda i: lengths[i] - minimum[i])
-        lengths[idx] -= 1
+    # Budget the pauses for the longer explanatory shots first. Preserve
+    # short reactions instead of averaging all gaps across ten clauses.
+    lengths = minimum.copy()
+    priority = sorted(range(len(cues)), key=lambda i:
+                      (planned[i+1] - planned[i], minimum[i]), reverse=True)
+    for i in priority:
+        lengths[i] += min(96 - lengths[i], target - sum(lengths))
+    if sum(lengths) != target:
+        raise ValueError("Cannot fit planned duration")
     cuts = [0]
     for n, length in enumerate(lengths):
         start = round(cuts[-1] + 0.08, 3)

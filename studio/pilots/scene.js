@@ -39,6 +39,13 @@ function illustrate(g,k,t){
  for(let j=1;j<85;j++)oval(j*193%1080,(j*73+t*3)%1920,j%4+1,'#ffffff30')
  g.save();g.translate(510,830)
  const zoom=1+.045*sin(PI*k)
+ // The changing light follows the comparison, from setup to proof.
+ const phase=i<3?0:i<6?1:i<8?2:3
+ const lamps={orbit:'#1d6994',wing:'#18899c',chute:'#f07832',sky:'#ff7c31',moon:'#c58751',feather:'#fba560'}
+ const light=g.createRadialGradient(-360+phase*236,-140,20,-360+phase*236,-140,870)
+ light.addColorStop(0,lamps[id]);light.addColorStop(1,'#ffffff00')
+ g.globalAlpha=[.15,.42,.24,.48][phase]
+ g.fillStyle=light;g.fillRect(-510,-830,1080,1920);g.globalAlpha=1
  g.scale(zoom,zoom)
  if(id==='orbit'){
    let a=t*TAU/7.7-PI/2,x=350*cos(a),y=350*sin(a)
@@ -57,6 +64,14 @@ function illustrate(g,k,t){
      g.scale(1.8,1.8)
    }
    if(i===9){g.translate(0,-245);g.scale(1.32,1.32)}
+   if(i===3||i===4){
+     for(let j=0;j<12;j++)line(-385,j*55-250,-335,j*55-250,white,5)
+     for(let x of [-190,190])line(x,-380,x,-380+600*k,'#ffd86388',12)
+   }
+   if(i===5||i===6){
+     g.translate(i===5?100:-100,150-280*k)
+     g.scale(1.22,1.22)
+   }
    if(i===3)line(-332,-230,310,-230,blue,5)
    if(i===5||i===6)for(let j=0;j<7;j++)oval(-290+j*94,170-k*280,7,'#fff8')
    if(i===8)for(let x of [-190,190])oval(x,300,55+80*k,'#ffbd4566',10)
@@ -68,10 +83,10 @@ function illustrate(g,k,t){
    if(i>=4&&i<8)for(let x of [-190,190])arrow(x+114,y-92,x+114,y+61,red)
  }else if(id==='wing'){
    if(i===1||i===4){g.scale(1.55,1.55);g.translate(i===1?65:-75,0)}
-   if(i===2)g.translate(0,115)
+   if(i===2)g.translate(0,165)
    if(i===3)g.translate(150,-68)
    if(i===6)g.translate(-138,-40)
-   if(i===7)g.translate(-60,-87)
+   if(i===7)g.translate(-60,-140)
    if(i===9)g.translate(0,80)
    for(let j=-3;j<=3;j++)for(let n=0;n<10;n++){
      let x=(n*120+t*289+j*19)%1200-600
@@ -92,11 +107,13 @@ function illustrate(g,k,t){
    if(i===3||i===5)g.translate(0,i===3?120:65)
    if(i===6)g.translate(0,-50)
    if(i===9)g.scale(.78,.78)
+   if(i===0)g.translate(0,140*(1-k))
+   if(i===5)g.scale(.82,.82)
    if(i===8)g.scale(1.1,.8+.18*cos(PI*k))
    for(let s of [1,2]){
      let x=s===1?-220:220,r=101*Math.sqrt(s)*(i===0||i===2? Math.min(1,.28+k*1.12):1)
      g.globalAlpha=i===1&&s===2?.2:1
-     for(let j=0;j<5;j++)line(x-120+j*60,380-(t*245+j*75)%320,x-120+j*60,340-(t*245+j*75)%320,'#ffffff99',12)
+     for(let j=0;j<5;j++)line(x-120+j*60,380-(t*340+j*75)%320,x-120+j*60,294-(t*340+j*75)%320,'#ffffffbb',15)
      oval(x,-160,r,s===1?gold:red)
      for(let j=0;j<8;j++)line(x,-160,x+r*cos(j*PI/4),-160+r*sin(j*PI/4),white,3)
      label(s+'A',-347,54,white,x)
@@ -111,16 +128,24 @@ function illustrate(g,k,t){
    if(i===8)g.translate(65,-65)
    if(i===9)g.translate(0,-220)
    if(i===4)g.translate(-65,55)
-   let f=i===0?k:Math.min(1,Math.max(0,(t-episode.cuts[5])/5)),x=-365*f,y=-315+495*f
+   if(i===9)g.scale(.88,.88)
+   let f=i===0?k:Math.min(1,Math.max(0,(t-episode.cuts[5])/5)),x=-365*f+90*(1-f)*cos(t*.9),y=-315+495*f+48*sin(t*1.3)
    oval(0,630,780,'#358dff66',770);oval(0,630,720,'#277177',350)
    for(let j=-4;j<=4;j++)line(x+j*8,y,260+j*8,302,f>.6?'#ff783baa':white,7)
-   for(let j=0;j<23;j++){
+   for(let j=0;j<37;j++){
      let u=(j*.618+t*.39)%1
-     oval(x+(260-x)*u+sin(j*5)*u*290,y+(302-y)*u-170*u,10,blue)
+     oval(x+(260-x)*u+sin(j*5)*u*290,y+(302-y)*u-170*u,13,blue)
    }
    oval(x,y,135,'#ffbc4633');oval(x,y,91,f>.65?'#ff8745':gold)
  }else{
-   let a=t*TAU/7.3
+   let a=t*TAU/5.8
+   if(i===0||i===9){
+     const close=i===0?1.46-.46*k:1+.48*k
+     g.scale(close,close)
+     g.translate(-170*(close-1)*cos(a),-170*(close-1)*sin(a))
+   }
+   if(i===3||i===4){g.scale(.78,.78);g.translate(i===3?-102:105,35)}
+   if(i===5||i===8){g.translate(i===5?40:-40,0);g.scale(.94,.94)}
    if(i===1||i===2){
      g.scale(1.85,1.85)
      g.translate(-270*cos(a),-270*sin(a))
@@ -131,7 +156,8 @@ function illustrate(g,k,t){
        oval(279*cos(h*PI/2),279*sin(h*PI/2),12,red)
      }
    }
-   oval(0,0,115,blue);oval(-25,10,72,'#259f88',44)
+   oval(0,0,115,blue)
+   g.save();g.rotate(t*.9);oval(-25,10,72,'#259f88',44);oval(56,-38,29,'#1d6b64',45);g.restore()
    g.beginPath();g.arc(0,0,310,0,TAU);g.strokeStyle='#ffffff66';g.stroke()
    g.rotate(a);g.translate(310,0);oval(0,0,86,white)
    oval(31,-32,23,'#baaab1');oval(35,28,14,'#baaab1')

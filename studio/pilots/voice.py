@@ -15,4 +15,5 @@ if __name__ == "__main__":
     voice.FILM = voice.ROOT / "productions" / ("science-" + brief["id"])
     # Generate at natural speed with a per-shot ceiling, then fit measured takes.
     voice.BEATS = [(0.08, 3.93, [phrase]) for phrase in brief["beats"]]
+    voice.BEATS[-1] = (0.08, 1.98, [brief["beats"][-1]])
     voice.main(duration_seconds=brief["cuts"][-1], align=partial(align, planned=brief["cuts"]))
