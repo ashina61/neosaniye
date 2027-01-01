@@ -67,7 +67,7 @@ def build(name, N, samples=24, scale=1., res=None):
     elif name == 'plug':
         side(1200, 700, 300); n.area('face', (-3.5, -9, 5), (0, 0, 0), 2.5, 420, (1, .9, .78)); w = m.Lock(M, 'side'); red = n.glow('force', (1, .05, 0), 1.2); cu = m.curl(red, 1.62, 205, 120, .06); cu.location = (0, -.45, 0)
         for f in range(1, N+1):
-            t = f/FPS; on = ease((t-.35)/.35)*(1-ease((t-2.35)/.3)); j = .035*abs(sin(t*7))*on
+            t = f/FPS; on = ease((t-.35)/.35)*(1-ease((t-2.35)/.1)); j = .035*abs(sin(t*7))*on
             w.pose(f, twist=j); cu.scale = (max(.001, on),)*3; cu.rotation_euler = (0, .25*sin(t*7)*on, 0); n.key(cu, f, 'scale', 'rotation_euler')
         c = n.Cam(.5); c.path([(0, (5.2, -12.6, 2.9), (-.1, .4, 1.0), 58), (1.9, (6.6, -11.6, 2.9), (-.1, .5, 1.0), 60), (2.9, (13.6, -4.5, 2.9), (0, 1.9, 1.2), 62), (sec, (15, -1.2, 2.6), (0, 2.28, 1.25), 64)], 1, N, focus=(0, 1.8, 1))
         A['plug'] = lambda: (-.5, -.25, -.45); A['pins'] = lambda: (.22, Y[2], 1.25)
@@ -80,8 +80,8 @@ def build(name, N, samples=24, scale=1., res=None):
                 u = t-.35-.34*i; x = 0 if u < 0 else min(1, (u/.11)**2); b = 0 if u < .11 else .09*math.exp(-9*(u-.11))*abs(sin(26*(u-.11)))
                 lift.append(m.ROOT[i]+.18+(m.REST-m.ROOT[i]-.18)*x+b)
             w.pose(f, lift=lift)
-        c = n.Cam(.32); c.path([(0, (9.6, -3.0, 3.5), (0, 1.75, 1.55), 66), (sec, (10.2, 3.9, 2.7), (0, 2.45, 1.5), 66)], 1, N, focus=(.2, 2.0, 1.4))
-        A['spring'] = lambda: (.17, Y[1], 2.25); A['edge'] = lambda: (.2, Y[2], 1.0)
+        c = n.Cam(.32); c.path([(0, (9.6, -3.0, 3.5), (0, 1.75, 1.82), 64), (sec, (10.2, 3.9, 2.7), (0, 2.45, 1.8), 64)], 1, N, focus=(.2, 2.0, 1.4))
+        A['spring'] = lambda: (.17, Y[1], 2.25); A['edge'] = lambda: (.03, (Y[2]+Y[3])/2, .985)
 
     elif name in ('jam', 'turn'):
         front(950, 560, 220); turn = name == 'turn'; w = m.Lock(M, 'front'); yc = Y[2]
@@ -90,7 +90,7 @@ def build(name, N, samples=24, scale=1., res=None):
         for f in range(1, N+1):
             t = f/FPS
             if turn:
-                q = ease((t-.95)/1.15); w.pose(f, 0, twist=q*pi/2*1.02); on = ease((t-.55)/.3)*(1-ease((t-2.15)/.3)); cu.rotation_euler = (0, .5*q, 0)
+                q = ease((t-.95)/1.15); w.pose(f, 0, twist=q*pi/2*1.02); on = ease((t-.55)/.3)*(1-ease((t-2.2)/.1)); cu.rotation_euler = (0, .5*q, 0)
             else:
                 on = ease((t-.1)/.25); j = max(0, sin(t*9.5))**.5*on; w.pose(f, twist=.055*j); cu.rotation_euler = (0, .2*j, 0)
                 o = w.top[2]; o.rotation_euler = (pi/2, .0, 0); o.location.x = .012*j; n.key(o, f, 'location')
