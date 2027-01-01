@@ -1,27 +1,30 @@
-# NeoSaniye: one mechanism-comedy pilot (HOLD)
+# NeoSaniye: working-principle visual upgrade, one pilot (HOLD)
 
-**Working title:** Why Is Your Washing Machine Trying to Escape?
-**Format:** absurd cold open → real mechanism → comic payoff. English, vertical 9:16, 28–34 s. One strong film first; do not mass-produce the prior diagram format. Keep the pinned original CineCode workflow, free local voice/foley, and review artifacts. No publishing.
+**Latest direction, 1 January:** The creator reports that the newly published "How Does a Piston Turn a Wheel?" passed 600 views and received 18 likes. This is an early signal, not proof that any particular feature caused growth. The creator wants to continue **that mechanical working-principles format and improve only the artwork**. This supersedes the proposed absurd-comedy format and the six rejected abstract-drawing drafts.
 
-## Script (one continuous performance, provisional)
-"Your washing machine isn't haunted. It just has a very ambitious wet towel. When the drum spins, that heavy clump sits on one side. The faster it turns, the harder that off-center weight shakes the machine. So many washers slow down, tumble the laundry to spread it out, and try spinning again. And just like that, your washing machine cancels its escape plan."
+**Reference:** https://www.youtube.com/shorts/T35IFDm4N0o . Find the actual corresponding production in the repository or authorized existing source. Preserve its visual explanatory structure, storytelling pace, typography, duration, narration style and original CineCode production engine. Do not invent a new cartoon brand, narrator, comic character, intro or sound format. Improve drawings through richer depth, recognizable physical objects, clean cross-sections and mechanically meaningful motion. No publishing.
 
-Factual references: [Samsung vibration and uneven distribution](https://www.samsung.com/uk/support/home-appliances/my-washing-machine-is-noisy-vibrating-how-can-i-make-it-quieter/), [Samsung automatic spin reduction/stop](https://www.samsung.com/uk/support/home-appliances/what-to-do-if-your-washing-machine-is-not-spinning/), [LG vibration troubleshooting](https://www.lg.com/us/support/help-library/lg-washer-troubleshooting-vibration-issues--1366656981583). The escape joke is imagined; uneven loading is one cause, not the only cause. A simplified front-loader cutaway is not a particular appliance model.
+**Next topic:** How Does a Washing Machine Stay Balanced? Use the same successful working-principle style. A light curious question is enough; no forced jokes. One pilot first, English, vertical 9:16, roughly the reference length.
 
-## Direction
-- First two seconds: humorous, obviously exaggerated washer trying to scoot across an ordinary laundry room; recognizable machine with door, feet, display, material and contact shadows, not a symbol on a gradient.
-- 2–8 s: rack from visible washer to a cutaway; a wet towel clumps inside a detailed perforated metal drum. Visually distinguish stationary cabinet, outer tub and rotating inner drum. 
-- 8–15 s: camera moves to a macro 3/4 cross-section as speed increases. Heavy clump orbits with the drum, cabinet shakes. Show the cause, not just arrows. Use conceptual speed comparison, do not imply measured force.
-- 15–24 s: slow the drum, tumble and redistribute separate items; restart smoothly. Depict this as one example of automatic balancing, not a universal sequence.
-- 24–32 s: return to the original cinematic laundry shot. Machine settles; visual punchline (the comic "escape" is canceled). Finish such that the first shot can loop.
+## Provisional narration, adapt to the successful reference's cadence
+"Why does a washing machine shake during the spin cycle? Wet clothes can bunch up on one side of the drum. As that uneven load spins faster, the force changes direction and shakes the machine. Many washers slow down when they detect the imbalance, tumble the clothes to redistribute the weight, and try spinning again. With the load spread more evenly, the drum can spin more smoothly."
 
-Avoid the look of the rejected six drafts: generic gradient background, small abstract circles, persistent header/progress strip, 10 similar 3-second cards, continuous center framing. Give the cuts different scale, camera angle, silhouette, material and action. Use original detailed 3D/2.5D assets, metal/plastic/rubber surfaces, lighting, depth of field where helpful, and natural secondary motion. The actual drum and cloth must move, not merely drift the camera. Do not use stock footage, copyrighted music, or paid services.
+Sources: [Samsung vibration and uneven distribution](https://www.samsung.com/uk/support/home-appliances/my-washing-machine-is-noisy-vibrating-how-can-i-make-it-quieter/), [Samsung automatic spin reduction/stop](https://www.samsung.com/uk/support/home-appliances/what-to-do-if-your-washing-machine-is-not-spinning/), [LG vibration troubleshooting](https://www.lg.com/us/support/help-library/lg-washer-troubleshooting-vibration-issues--1366656981583). Uneven loading is one cause, not the only cause. The simplified front-loader cutaway is not a particular appliance model.
+
+## Visual upgrade
+- Open immediately with a recognizable working washer, not text or a static abstract icon. Show the motion and transition into the mechanism quickly.
+- Reveal the interior with a detailed perspective or cutaway. Differentiate stationary cabinet, outer tub, perforated rotating metal inner drum, laundry, rubber seal, suspension and motor where relevant. Use depth, shading, real materials and clear labels; remove clutter.
+- Follow wet clothing through one rotation and depict imbalance. Animate actual movement, not just a camera pan or arrows; compare balanced and unbalanced loads without inventing measurements.
+- Show slow tumble, redistribution, and smoother spin; qualify that this is an example of what many machines do.
+- End with the mechanism's visible result, as in the working-principle reference.
+
+Use original detailed 3D/2.5D artwork in the pinned original CineCode workflow. Avoid the rejected six pilots' flat generic gradients, tiny shapes, repeated center framing and forced ten-card timing. Make the object large and readable on a phone. Aim for a strong visual proof in every shot. No external stock clips, protected music, or paid services.
 
 ## Sound and captions
-Synthesize the whole natural English paragraph as a performance, with punctuation and conversational rhythm, not ten separately padded synthetic lines. Audition at least two locally available licensed English voices before selecting; trim excess dead air naturally without aggressive speed-up or clipping. Let the visual cuts follow measured narration rather than the other way around. Check listenability on a phone, not only loudness. Brief vibration/rumble/foley should support the joke and never mask the voice. Use sparse short caption phrases synchronized to natural speech; no header or unrelated constant label.
+Do not redesign the audio that the creator liked in the reference. Keep its established voice settings, style, pacing, caption system and length if the source is available. Avoid the choppy separate sentences from the rejected six pilots; ensure the full decoded voice flows naturally and captions follow the actual speech. If reference voice settings cannot be retrieved, report that rather than claim exact matching. Original foley may be retained only when useful and must not obscure speech.
 
 ## Release gate
-1. Produce one playable voiced MP4 and genuine review frames; inspect without sound, then listen to the decoded mix. No publication. 
-2. Verify opening subject immediately recognizable, phone-safe legibility and framing, no static or repeated shot warnings requiring correction, natural speech and sync, and factual visual sequence.
-3. Preserve clean reproducible code, tests, original assets and source note in separate branch/PR. Compare 540x960 draft then render 1080x1920 9:16 final **only after review**, no upscaling. Report actual ffprobe, decoded streams, QC and gaps.
-4. No production merge or publishing until the direction succeeds in actual review; no paid APIs, add-on credits, or music assets.
+1. Produce one real voiced MP4 and review frames. Inspect visuals and listen to decoded audio, not just CI. 
+2. Compare directly with the successful piston reference: preserve the format while making the drawings more detailed, spatial, realistic, and legible. Report which visual details have improved.
+3. Preserve original workflow; keep source, tests and source notes in a separate branch/PR. Verify actual stream metadata, timing, no serious visual repetition/static or audio sync failures. 1080x1920 final only after review (no upscale); draft can be 540x960.
+4. Keep the rejected six pilots outside production and all new work HOLD. No main merge, publication, paid APIs, add-on credits, or protected music.
