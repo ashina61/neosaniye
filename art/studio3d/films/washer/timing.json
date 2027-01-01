@@ -1,0 +1,62 @@
+[
+ {
+  "t0": 0.0,
+  "t1": 3.755,
+  "text": "One wet towel can make a washing machine walk across the floor."
+ },
+ {
+  "t0": 3.855,
+  "t1": 5.945,
+  "text": "So how does it ever stay balanced?"
+ },
+ {
+  "t0": 6.045,
+  "t1": 9.992,
+  "text": "Inside, a steel drum spins within a tub that hangs on springs."
+ },
+ {
+  "t0": 10.092,
+  "t1": 13.121,
+  "text": "Wet clothes bunch up, and one side gets heavier."
+ },
+ {
+  "t0": 13.221,
+  "t1": 17.979,
+  "text": "As it turns, that heavy side pulls outward, and drags the whole tub with it."
+ },
+ {
+  "t0": 18.079,
+  "t1": 21.428,
+  "text": "Spin twice as fast, and it pulls four times harder."
+ },
+ {
+  "t0": 21.528,
+  "t1": 28.547,
+  "text": "So the springs let the tub move. Dampers soak up the shaking. And concrete blocks make it harder to throw around."
+ },
+ {
+  "t0": 28.647,
+  "t1": 31.164,
+  "text": "But the real trick comes before the fast spin."
+ },
+ {
+  "t0": 31.264,
+  "t1": 34.059,
+  "text": "Many machines sense the wobble, and slow down."
+ },
+ {
+  "t0": 34.159,
+  "t1": 37.167,
+  "text": "The clothes fall, tumble, and spread around the drum."
+ },
+ {
+  "t0": 37.267,
+  "t1": 39.016,
+  "text": "Now the pulls cancel out."
+ },
+ {
+  "t0": 39.116,
+  "t1": 43.916,
+  "text": "The drum can pass a thousand turns a minute, and the glass on top barely moves."
+ }
+]

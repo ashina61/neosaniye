@@ -1,0 +1,52 @@
+name: NeoSaniye 3D render
+# Renders frames only. It never uploads to YouTube and holds no channel secrets.
+# Start it by editing art/studio3d/render-request.json on a studio branch.
+on:
+  push:
+    branches: ['neosaniye/visual-system-3d', 'neosaniye/film-*']
+    paths: ['art/studio3d/render-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studio3d-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: p
+        run: python3 art/studio3d/plan.py art/studio3d/render-request.json >> "$GITHUB_OUTPUT"
+  frames:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install --quiet bpy==5.2.6 numpy
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxkbcommon0 libsm6 libxi6 libxrender1 libxfixes3
+      - name: Render
+        env:
+          J: ${{ toJson(matrix.job) }}
+        run: |
+          set -euo pipefail
+          g() { jq -r ".$1" <<<"$J"; }
+          python "art/studio3d/films/$(g film)/scene.py" render out "$(g a)" "$(g b)" "$(g scale)" "$(g samples)" "$(g step)" | grep -E 'FRAME|Error'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.job.id }}
+          path: out
+          retention-days: 3
+          if-no-files-found: error
