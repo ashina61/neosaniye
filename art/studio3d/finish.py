@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 from itertools import islice
 import numpy as np
 from PIL import Image
-import foley, overlay, run
+import foley, music, overlay, run
 
 W, H = 1080, 1920
 d, sc = run.load(sys.argv[1]); edit = importlib.import_module('edit'); sound = importlib.import_module('sound')
@@ -31,7 +31,7 @@ def plates(src, step):
 
 if __name__ == '__main__':
     out, voice = sys.argv[3], sys.argv[4]; step = int(sys.argv[5]) if len(sys.argv) > 5 else 1
-    foley.master(voice, sound.cues(S, TOTAL), out+'.wav')
+    foley.master(voice, sound.cues(S, TOTAL), out+'.wav', music=music.score(TOTAL, sound.mood(S)))
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(sc.FPS/step), '-i', '-', '-i', out+'.wav',
                           '-vf', 'scale=out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16' if step == 1 else '21', '-r', str(sc.FPS),
                           '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '224k', '-t', f'{TOTAL:.4f}', '-movflags', '+faststart', out], stdin=subprocess.PIPE)

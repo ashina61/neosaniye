@@ -42,15 +42,19 @@ def for_phone(fx):
     return fx*.62+knock*.17
 
 
-def master(voice, fx, out, lufs=-14.2):
-    """Speech on top: effects duck under it, then two-pass loudness."""
+def master(voice, fx, out, lufs=-14.2, music=None, music_db=-27.):
+    """Speech on top: effects and music duck under it, then two-pass loudness. music = stereo bed from music.py."""
     fx = for_phone(fx)
     N = len(fx); raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', voice, '-f', 'f32le', '-ac', '1', '-ar', str(R), '-'])
     v = np.frombuffer(raw, 'f4').astype('f8'); v = np.pad(v, (0, max(0, N-len(v))))[:N]
     duck = 1-.42*np.clip(lp(np.abs(v), 6)/.06, 0, 1)
     v = hp(v, 75); v = np.tanh(v*1.9/np.abs(v).max())*.8
-    p = out+'.pre.wav'; w = wave.open(p, 'wb'); w.setparams((1, 2, R, 0, 'NONE', 'NONE'))
-    w.writeframes((np.clip(v+fx*duck*.95, -1, 1)*32767).astype('<i2').tobytes()); w.close()
+    p = out+'.pre.wav'; w = wave.open(p, 'wb'); w.setparams((2, 2, R, 0, 'NONE', 'NONE'))
+    m = np.repeat((v+fx*duck*.95)[:, None], 2, 1)
+    if music is not None:
+        talk = np.clip(lp(np.abs(v), 2.2)/.06, 0, 1)                      # slower than the effects duck, so it never pumps
+        m += music[:N]*10**(music_db/20)*(1-.34*talk)[:, None]
+    w.writeframes((np.clip(m, -1, 1)*32767).astype('<i2').tobytes()); w.close()
     L = f'loudnorm=I={lufs}:TP=-1.3:LRA=7'
     j = subprocess.run(['ffmpeg', '-hide_banner', '-i', p, '-af', L+':print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
     d = json.loads(j[j.rindex('{'):])

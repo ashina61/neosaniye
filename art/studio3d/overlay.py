@@ -25,7 +25,10 @@ def _ramp():
 
 
 RAMP = _ramp()[..., None]; NAVY = np.array([2, 13, 23], 'f4')
-LOGO = [Image.open(ROOT/'example'/f'logo-{k}.png').convert('RGBA').resize((124, 94), Image.LANCZOS) for k in ('ink', 'accent')]
+MARK = Image.open(ROOT/'studio3d'/'brand'/'logo-mark.png').convert('RGBA'); MARK = MARK.crop(MARK.getbbox()).resize((128, 98), Image.LANCZOS)      # the channel's own logo: white to cyan (0, 245, 255)
+_g = Image.new('RGBA', (184, 156), (0, 245, 255, 0)); _a = Image.new('L', _g.size, 0)
+_c = np.asarray(MARK, 'f4'); _a.paste(Image.fromarray(((_c[..., 3]/255)*np.clip(_c[..., 2]-_c[..., 0], 0, 255)*.55).astype('u1')), (30, 30))
+_g.putalpha(_a.filter(ImageFilter.GaussianBlur(9)))
 
 
 def tint(im, c, a):
@@ -51,7 +54,7 @@ def frame(rgb, t, total, cards, anchors):
     """cards: list of dict(t0,t1,tag,a,b,color,label,anchor,big) ; anchors: {name:[x,y]}"""
     x = grade(rgb); x = x*(1-RAMP)+NAVY*RAMP
     im = Image.fromarray(x.astype('u1')).convert('RGBA'); o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o)
-    o.alpha_composite(tint(LOGO[0], CREAM, .95), (83, 105)); o.alpha_composite(tint(LOGO[1], GOLD, 1), (83, 105))
+    o.alpha_composite(_g, (53, 74)); o.alpha_composite(MARK, (83, 104))
     brand = ease((t-.4)/.4)*(1-ease((t-2.4)/.5))+ease((t-(total-3.2))/.5)
     if brand > 0: text(d, (231, 152), 'NeoSaniye', font(49), CREAM, min(1, brand), 'lm')
     c = [k for k in cards if k['t0'] <= t < k['t1']]; c = c[0] if c else None
