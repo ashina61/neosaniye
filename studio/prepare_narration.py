@@ -30,7 +30,7 @@ def stamp(t):
     s, ms = divmod(ms, 1000)
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
-def main():
+def main(duration_seconds=36):
     html = FILM / "film.html"
     if not html.is_file():
         raise SystemExit("Run studio/prepare_pilot.py first")
@@ -79,7 +79,7 @@ def main():
             raise RuntimeError(f"Expected exactly one marker: {marker}")
         source=source.replace(marker,replacement,1)
     html.write_text(source,encoding="utf-8")
-    (FILM/"audio/mix.json").write_text(json.dumps({"duration":36,"out":"audio/mix.wav","layers":layers},indent=2),encoding="utf-8")
+    (FILM/"audio/mix.json").write_text(json.dumps({"duration":duration_seconds,"out":"audio/mix.wav","layers":layers},indent=2),encoding="utf-8")
     (FILM/"audio/narration-timing.json").write_text(json.dumps({"voice":VOICE,"approval":"provisional","cues":cues,"captions":captions},indent=2),encoding="utf-8")
     srt="\n\n".join(f"{i}\n{stamp(c['start'])} --> {stamp(c['end'])}\n{c['text']}" for i,c in enumerate(captions,1))
     (FILM/"English.srt").write_text(srt+"\n",encoding="utf-8")

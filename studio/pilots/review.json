@@ -1,0 +1,166 @@
+{
+  "previous": [
+    "Moon phases",
+    "The Moon seems to change shape",
+    "Where does the missing part go",
+    "Waterloo 1815",
+    "Hormuz"
+  ],
+  "orbit": {
+    "fiction": [
+      1,
+      2,
+      10
+    ],
+    "claims": [
+      {
+        "beats": [
+          3,
+          4,
+          5
+        ],
+        "evidence": "NASA Gravity & Mechanics, orbital gravity and tangential velocity"
+      },
+      {
+        "beats": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "evidence": "Circular orbit example, falling around the curved Earth. Donut is a hypothetical test mass."
+      }
+    ],
+    "hash": "d93b7badf7ebd9583bb88fbae15ef60a5c698a54c6f7af0aeb449f3f74f25b3f"
+  },
+  "feather": {
+    "fiction": [
+      1,
+      2,
+      10
+    ],
+    "claims": [
+      {
+        "beats": [
+          3,
+          4,
+          5
+        ],
+        "evidence": "Apollo 15 demonstration, Scott released the two objects together"
+      },
+      {
+        "beats": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "evidence": "Apollo 15 observation, near vacuum and same fall rate within experimental resolution"
+      }
+    ],
+    "hash": "a6eb950eac1876cfbb5baec65406dda66e7e1a5dd2b5d7c4b6c0478b47fe0836"
+  },
+  "wing": {
+    "fiction": [
+      2,
+      3,
+      10
+    ],
+    "claims": [
+      {
+        "beats": [
+          1,
+          4,
+          5,
+          6,
+          7
+        ],
+        "evidence": "Glenn description of air deflected down. Left-to-right is a diagram convention."
+      },
+      {
+        "beats": [
+          8,
+          9
+        ],
+        "evidence": "Glenn action and reaction explanation of lift"
+      }
+    ],
+    "hash": "b6ead9c8c763a55c7f1da143a48f38116108fcb3b1d28c5ffedb60a8fc25ca98"
+  },
+  "chute": {
+    "fiction": [
+      1,
+      2,
+      10
+    ],
+    "claims": [
+      {
+        "beats": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "evidence": "Glenn drag equation D = Cd rho V² A / 2. Ratio at fixed Cd, density and velocity."
+      },
+      {
+        "beats": [
+          9
+        ],
+        "evidence": "Shape dependence is a limit of holding drag coefficient fixed."
+      }
+    ],
+    "hash": "d0c3e9e4ed6a43b48494759996714ec45e2d4e7c45c067b29748b0dd7f1ec04e"
+  },
+  "sky": {
+    "fiction": [
+      1,
+      2,
+      10
+    ],
+    "claims": [
+      {
+        "beats": [
+          3,
+          4,
+          5
+        ],
+        "evidence": "NASA Space Place, preferential blue scattering in air"
+      },
+      {
+        "beats": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "evidence": "Sunset section, longer atmospheric path and redder transmitted light"
+      }
+    ],
+    "hash": "70a733c0883d17f9d70d023bb664a431042dffd9f1dc7ecaf6d166c59c7ca119"
+  },
+  "moon": {
+    "fiction": [
+      1,
+      2,
+      3,
+      4,
+      10
+    ],
+    "claims": [
+      {
+        "beats": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "evidence": "Top Moon Questions, synchronous rotation animation and matching spin and orbit periods. Red dot is a graphic aid."
+      }
+    ],
+    "hash": "05ba7c5f8bdebdeb365ac1192b947158b9c42a2d6c6d86331e957d83d140be37"
+  }
+}
